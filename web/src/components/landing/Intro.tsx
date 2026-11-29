@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Drawing } from "./Drawing";
 
 /*
  * Loader + hero, one piece of motion.
@@ -708,6 +709,7 @@ export function Intro() {
     <>
       <section ref={sectionRef} className="k-intro" data-stage={stage} aria-label="Kibble">
         <div className="k-grain" aria-hidden="true" />
+        <Drawing />
 
         <h1 className="sr-only">Kibble: spending power for AI agents, earned grain by grain</h1>
 
