@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ChainStrip } from "./ChainStrip";
 import { Drawing } from "./Drawing";
 
 /*
@@ -771,6 +772,8 @@ export function Intro() {
             K—00 / 02
           </span>
         </div>
+
+        <ChainStrip />
       </section>
 
       <canvas ref={canvasRef} className="k-intro-canvas" aria-hidden="true" />
