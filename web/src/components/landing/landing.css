@@ -605,7 +605,7 @@ html[data-intro="load"] .k-navbar { opacity: 0; transform: translateY(-18px); }
   height: 100svh;
   min-height: 560px;
 }
-.k-intro .k-aurora span:nth-child(2) { right: auto; left: 30vw; bottom: -22vw; opacity: 0.1; }
+.k-intro .k-grain { opacity: 0.11; }
 .k-intro-canvas { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
 
 /* Reveal: everything in the hero waits for the vault door. */

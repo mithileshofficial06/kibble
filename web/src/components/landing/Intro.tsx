@@ -707,11 +707,6 @@ export function Intro() {
   return (
     <>
       <section ref={sectionRef} className="k-intro" data-stage={stage} aria-label="Kibble">
-        <div className="k-aurora" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
         <div className="k-grain" aria-hidden="true" />
 
         <h1 className="sr-only">Kibble: spending power for AI agents, earned grain by grain</h1>
