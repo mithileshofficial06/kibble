@@ -70,6 +70,10 @@ Not done:
 - **Video (#15), last:** re-record on the new drawers, finish or revert the uncommitted real-model scene, update "97 tests" and every number and address. Don't render until then.
 - **Hosting**, YouTube upload, DoraHacks submission.
 
+## Hero backdrop (29 Nov 2026)
+- [x] New favicon (pellets stacked into a rising limit)
+- [x] Hero background redone as a technical drawing: purple glow removed (flat plum + grain), edge rulers, wide grid, registration marks, a dimension line with Agent A's earned limit T and a bracket with its max weekly loss (both read from the chain), and an "On chain" strip with the demo drawers' latest receipts and states (`Drawing.tsx`, `ChainStrip.tsx`). Checked on desktop and phone, live on Vercel.
+
 ## Next steps (as of 27 Nov)
 Done: hosted on Vercel, contracts verified, film public on YouTube, submission text in `docs/submission.md`.
 1. The user submits on DoraHacks from `docs/submission.md` (by 10 Dec; deadline 11 Dec 08:00 UTC).

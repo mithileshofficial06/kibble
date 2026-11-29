@@ -24,9 +24,10 @@ export function ChainStrip() {
   const r2 = useReceipts(dep.data?.drawers.B, d?.B?.receiptCount, 4);
   const r3 = useReceipts(dep.data?.drawers.B_FIXED, d?.B_FIXED?.receiptCount, 4);
 
+  // Take turns between the drawers (newest first in each), so no single agent fills the strip.
   const rows: { who: AgentName; r: Receipt }[] = [];
-  [r0, r1, r2, r3].forEach((q, i) => q.data?.forEach((r) => rows.push({ who: SHOWN[i], r })));
-  rows.sort((x, y) => Number(y.r.time - x.r.time));
+  const lists = [r0, r1, r2, r3].map((q) => q.data ?? []);
+  for (let k = 0; k < 4; k++) lists.forEach((l, i) => l[k] && rows.push({ who: SHOWN[i], r: l[k] }));
 
   const states = SHOWN.filter((n) => d?.[n]).map((n) => ({ who: n, state: d![n]!.state, t: d![n]!.limitT }));
 
