@@ -16,7 +16,7 @@ Kibble gives every AI agent a locked tUSD8 drawer on Aevum. The agent's key hold
 **Links**
 - GitHub: https://github.com/mithileshofficial06/kibble
 - Live app: https://kibble-two-pi.vercel.app
-- Try it, no wallet needed: https://kibble-two-pi.vercel.app/playground (watch a recording at once, or start a real run on the testnet, 6 to 12 minutes)
+- Try it, no wallet needed: https://kibble-two-pi.vercel.app/playground (watch a recording at once, start a real run on the testnet in 6 to 12 minutes, or be the thief: pick what Agent A's stolen key pays and see both wallets answer on chain in seconds)
 - Demo video: https://youtu.be/87PI4CCjGYQ (3:05)
 - Contracts on the explorer (verified): https://explorer-test.qday.info/address/0x296a2e00c0b934dfea4384572972cd4e46322afe
 - Transactions to check: https://github.com/mithileshofficial06/kibble/blob/main/EVIDENCE.md#transactions-to-check-on-the-explorer
@@ -61,7 +61,7 @@ Two agents with the same code and the same customers, one with a fixed limit and
 | A losing day | lost 0.153, still paying | stopped itself 70 s after the price jump |
 | A stolen key | the thief overbought 0.150, still Healthy | the thief got 0.000; the drawer locked in 2 s |
 
-Every step is a transaction you can open on the explorer: drawer created, sale, gasless buy, payment with receipt, refusal, pause, sweep to the vault, two-key resume ([list](https://github.com/mithileshofficial06/kibble/blob/main/EVIDENCE.md#transactions-to-check-on-the-explorer)). Anyone can run the three demos from the [Playground](https://kibble-two-pi.vercel.app/playground).
+Every step is a transaction you can open on the explorer: drawer created, sale, gasless buy, payment with receipt, refusal, pause, sweep to the vault, two-key resume ([list](https://github.com/mithileshofficial06/kibble/blob/main/EVIDENCE.md#transactions-to-check-on-the-explorer)). Anyone can run the three demos from the [Playground](https://kibble-two-pi.vercel.app/playground), or [be the thief](https://kibble-two-pi.vercel.app/playground#thief): pick who the stolen key pays and how much, and each wallet answers with a real transaction.
 
 ### How it uses Aevum
 
@@ -100,4 +100,4 @@ Solidity 0.8.24, Foundry, OpenZeppelin, Slither; QDay Aevum testnet and tUSD8; T
 
 ## If Kibble is in the top 5 (Demo Day, 15 Dec 2026, 06:00 UTC)
 
-A 3 to 5 minute live call. "Run it for real" works on the hosted site (the live-run server on Railway, see [deploy.md](deploy.md#the-live-run-server-railway)), but a run takes 6 to 12 minutes: start "A stolen key" a few minutes before the call, or show `pnpm kibble try` in a terminal. Keep the film ready as a backup.
+A 3 to 5 minute live call. "Run it for real" works on the hosted site (the live-run server on Railway, see [deploy.md](deploy.md#the-live-run-server-railway)), but a run takes 6 to 12 minutes: start "A stolen key" a few minutes before the call. **Be the thief** answers in seconds, so it works live on the call: steal 0.05 from the supplier twice (the fixed wallet pays, then hits its window cap; Kibble refuses), then play the owner and resume it. Keep the film ready as a backup.

@@ -80,6 +80,13 @@ Not done:
 - [x] Page fixes found on the way: the run buttons come back after the cooldown, a short server blip no longer hides a run, a background tab keeps following the run, real run lengths on the buttons.
 - [ ] Check Railway's credit use after a day (expected about $0.15/day). After the hackathon: delete the `kibble-live` project.
 
+## Be the thief (2 Dec 2026)
+
+Judges asked "is the demo scripted?": the three runs follow a fixed plan, so the Playground now has a part that isn't. **Be the thief** (`/playground#thief`): the visitor holds Agent A's key, picks the payee (the thief, the approved supplier, or any address) and the amount, and the server sends that payment from both A_FIXED and A. Each answer is the contract's, with its transaction link; seconds per try.
+- Checked on the testnet from the hosted site (2 Dec): the automatic two-key resume ran first (Kibble was left braked by a run), then 0.05 to the supplier twice: the fixed wallet paid once, then "over this supplier's cap for the window"; Kibble refused both ("over the cost ceiling").
+- Found and fixed while testing: A_FIXED had only 0.018 tUSD8 left (drained by earlier hijack runs), so it refused too and the contrast was lost. The owner now tops its reserve up to 0.3 when it falls under 0.1 (`topUpFixed` in `agents/src/upkeep.ts`, `fundAllowance`, no contract change).
+- My network here (2 Dec) intercepts TLS (Fortinet), so local tools can't reach the testnet RPC; test against Railway or a local anvil instead.
+
 ## Next steps (as of 27 Nov)
 Done: hosted on Vercel, contracts verified, film public on YouTube, submission text in `docs/submission.md`.
 1. The user submits on DoraHacks from `docs/submission.md` (by 10 Dec; deadline 11 Dec 08:00 UTC).
