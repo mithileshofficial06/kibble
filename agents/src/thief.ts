@@ -5,7 +5,7 @@ import { keccak256, toHex, type Address, type Hex } from "viem";
 import { kibbleDrawerAbi, newBillRef, payOnce, readDrawer, sendDrawer, signResume, type DrawerView } from "@kibble/sdk";
 import { atDeploymentScale, connect, deadlineIn, type Ctx } from "./chain";
 import { requireDeployment } from "./deployments";
-import { rebalanceGas, type Sender } from "./upkeep";
+import { rebalanceGas, topUpFixed, type Sender } from "./upkeep";
 
 /** The same stranger the scripted hijack uses: an address nobody holds the key to. */
 export const THIEF_ADDRESS = ("0x" + keccak256(toHex("kibble-demo-attacker")).slice(26)) as Address;
@@ -83,6 +83,8 @@ export async function thiefTry(opts: { rpcUrl: string; to: ThiefTarget; amount: 
   const log = opts.log ?? (() => undefined);
   const { ctx, dep } = await open(opts.rpcUrl, log);
   if (!(await rebalanceGas(ctx, opts.gasFloor, log))) throw new Error("The demo wallets are out of testnet gas.");
+  // Never blocks the try: an empty fixed drawer still gives a real (if less telling) answer.
+  await topUpFixed(ctx, dep, dep.drawers.A_FIXED!, log).catch((e: unknown) => log(`Upkeep: couldn't refill the fixed drawer: ${e instanceof Error ? e.message : String(e)}`));
   const payee = payeeOf(ctx, opts.to);
   const out: ThiefAttempt[] = [];
   for (const s of SIDES) {

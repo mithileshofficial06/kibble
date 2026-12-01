@@ -9,6 +9,7 @@
 // spare in the guardian and supplier) only sign, so their gas sits idle. Before a beat, the owner sends
 // gas to any sender that is running low.
 import { encodeAbiParameters, erc20Abi, formatEther, keccak256, parseSignature, toHex, type Address, type Hex } from "viem";
+import { readDrawer, sendDrawer } from "@kibble/sdk";
 import type { Ctx, Role } from "./chain";
 import type { Deployment } from "./deployments";
 
@@ -59,7 +60,7 @@ const tokenBalance = (ctx: Ctx, token: Address, who: Address) =>
  * Move `value` tUSD8 from the supplier to `to`. The supplier signs; the relayer pays the gas. The digest
  * uses the token's own DOMAIN_SEPARATOR, so it matches whatever name, version and chain id it was built with.
  */
-async function fromSupplier(ctx: Ctx, token: Address, to: Address, value: bigint) {
+export async function fromSupplier(ctx: Ctx, token: Address, to: Address, value: bigint) {
   const supplier = ctx.wallet("SUPPLIER");
   const from = supplier.account.address;
   const nonce = toHex(crypto.getRandomValues(new Uint8Array(32)));
@@ -148,4 +149,32 @@ export async function rebalanceGas(ctx: Ctx, perBeat: Record<Sender, bigint>, lo
 export function beatsAffordable(bal: Record<Sender | "OWNER", bigint>, avgBeat: bigint) {
   const have = SENDERS.reduce((a, r) => a + bal[r], 0n) + (bal.OWNER > OWNER_RESERVE ? bal.OWNER - OWNER_RESERVE : 0n);
   return avgBeat > 0n ? Number(have / avgBeat) : Infinity;
+}
+
+/** A fixed drawer's tUSD8 levels for "be the thief", in demo units: refill below `floor`, to `target`. */
+const FIXED = { floor: 1, target: 3, minMove: 0.5 };
+
+/**
+ * Keep a fixed-limit drawer able to pay, so a visitor's stolen key meets a real fixed limit, not an empty
+ * drawer. The owner funds its reserve (`fundAllowance`, never counted as value); if the owner is short, the
+ * supplier, where every stolen payment ends up, sends tUSD8 back to the owner first.
+ */
+export async function topUpFixed(ctx: Ctx, dep: Deployment, drawer: Address, log: (line: string) => void) {
+  const v = await readDrawer(ctx.pub, drawer);
+  if (v.mode !== "FIXED" || v.state === "Paused" || v.state === "Revoked" || v.balance >= ctx.u(FIXED.floor)) return;
+  const want = ctx.u(FIXED.target) - v.balance;
+  const owner = ctx.address("OWNER");
+  let has = await tokenBalance(ctx, dep.token, owner);
+  if (has < want) {
+    const spare = await tokenBalance(ctx, dep.token, ctx.address("SUPPLIER"));
+    const move = want - has < spare ? want - has : spare;
+    if (move >= ctx.u(FIXED.minMove)) {
+      await fromSupplier(ctx, dep.token, owner, move);
+      has += move;
+    }
+  }
+  const amount = want < has ? want : has;
+  if (amount < ctx.u(FIXED.minMove)) return;
+  await sendDrawer(ctx.pub, ctx.wallet("OWNER"), drawer, "fundAllowance", [amount]);
+  log(`Upkeep: the owner put ${ctx.f(amount)} tUSD8 into the fixed drawer's reserve (it had ${ctx.f(v.balance)}).`);
 }

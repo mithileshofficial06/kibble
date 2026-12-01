@@ -18,6 +18,8 @@ export const dynamic = "force-dynamic";
 const MAX_AMOUNT = 1_000_000;
 /** After this long with no tries, the next try starts by resuming a paused drawer. */
 const FRESH_AFTER_MS = 10 * 60_000;
+/** Upkeep lines (gas, refills) go to the server log. */
+const log = (line: string) => console.log(`[thief] ${line}`);
 
 type Look = Awaited<ReturnType<Awaited<ReturnType<typeof loadBeats>>["thiefLook"]>>;
 const cache: { look?: Look; at: number; reading?: Promise<Look> } = { at: 0 };
@@ -107,12 +109,12 @@ async function act(req: NextRequest) {
       // A new visitor starts from a working agent: if a run or an earlier thief left a drawer paused, the
       // owner and guardian resume it first (one transaction carrying both signatures, reported back to the page).
       const fresh = !state.thiefLastAt || Date.now() - state.thiefLastAt > FRESH_AFTER_MS;
-      const reset = fresh ? (await stealResume({ rpcUrl: rpcUrl() })).resumed : [];
-      return { ...(await stealTry({ rpcUrl: rpcUrl(), to, amount })), reset };
+      const reset = fresh ? (await stealResume({ rpcUrl: rpcUrl(), log })).resumed : [];
+      return { ...(await stealTry({ rpcUrl: rpcUrl(), to, amount, log })), reset };
     };
   } else if (body.action === "resume") {
     const { stealResume } = await loadBeats();
-    run = () => stealResume({ rpcUrl: rpcUrl() });
+    run = () => stealResume({ rpcUrl: rpcUrl(), log });
   } else {
     return fail('Unknown action: use "try" or "resume".', 400);
   }
