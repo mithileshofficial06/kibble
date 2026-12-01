@@ -228,6 +228,16 @@ Through the Playground page, as a visitor would, with the 3D view:
 - **Live app:** [kibble-two-pi.vercel.app](https://kibble-two-pi.vercel.app), every page checked on desktop and phone after deploy (no errors, 0 axe violations).
 - **A stolen key, again (recorded for the film, 26 Nov, 12:30 IST):** the fixed agent let the thief overbuy 0.200 and stayed Healthy (could still take 0.270); Kibble A gave the thief 0.000 and paused after 2 s (exposure 0.208 → 0.000).
 
+## Live runs from the hosted site (1 Dec 2026)
+
+The hosted Playground's “Run it for real” buttons now go to a live-run server on Railway that holds the demo keys ([deploy.md](docs/deploy.md#the-live-run-server-railway)). These three runs were started from [kibble-two-pi.vercel.app/playground](https://kibble-two-pi.vercel.app/playground) in a browser, the way a judge would, by the author (not outside testers):
+
+- **A busy day** (8 min): 8 of 8 sales served on both sides; Kibble A's limit 0.309 → 0.321 (fixed: 0.050), 0.040 to the vault.
+- **A losing day** (11.5 min): Fixed B′ stayed Healthy and kept paying (lost 0.168, 0.177, 0.180 in three windows). Kibble B was paused by its wallet 235 s after the price jump, with 3 strikes and nothing more it could spend; no human was involved.
+- **A stolen key** (6 min): both sides refused the injected 0.500 payment ([fixed](https://explorer-test.qday.info/tx/0x84abb9bc17db72208ca6cf7ae27b3d3c43a729b1f20b18dfe7343f0c0701ca88), [Kibble](https://explorer-test.qday.info/tx/0x8fc4fad097f1bb0d2b748729677ae49cf29383c0f5b194098c86832422a0bfa0)) and the two 0.090 ones ([Kibble, over the cost ceiling](https://explorer-test.qday.info/tx/0xfcf2ae450d4f8a409819e619230665d7cf61e4b11482315fd5d3c71c4c371562)). Then the thief overbought from the real supplier: Fixed A′ paid 0.150 ([first buy](https://explorer-test.qday.info/tx/0xaa3d6708b44b1b3d679bd22b98d6ebbe6e29c6c46f6125ad61da8ff6c1969137)) and stayed Healthy; Kibble A overbought 0.000, paused after 2 s, and refused every later attempt while paused ([one of them](https://explorer-test.qday.info/tx/0xd5258e5e1fc25af78850a889356b742eab5cd03e5fd7bde042039c0d639df281)); what a thief could take fell 0.236 → 0.000.
+
+The server answered every status check (no errors in its logs). Two page fixes came out of these runs: the run buttons now come back on by themselves after the 60 s cooldown, and a short blip from the server no longer hides a run in progress.
+
 ## Tests now
 
 181 run in CI style: 175 local and 6 on a fork of Aevum (167 are Kibble's, 14 the starter kit's). `make attacks` and `make sim` add the [attack table](docs/attacks.md) and the [simulation](docs/simulation.md). See [docs/security.md](docs/security.md) for coverage and Slither.
