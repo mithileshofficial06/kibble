@@ -16,8 +16,8 @@ export const BEATS = {
     title: "A busy day",
     about: "Customers keep coming. See which agent can serve them, and whose limit grows.",
     drawers: ["A", "A_FIXED"],
-    /** Rough length on Aevum testnet (2-minute windows, 1 s blocks). The server replaces it with the last real run. */
-    estSeconds: 300,
+    /** Length of the hosted runs on Aevum testnet, 1 Dec 2026 (2-minute windows). The server replaces it with the last real run. */
+    estSeconds: 480,
     /** Gas per sender, measured on the fork at 1 gwei (Aevum's price) with 1.5x headroom. */
     gas: { BUYER: m(9), AGENT_A: m(8), RELAYER: m(2) },
   },
@@ -25,14 +25,14 @@ export const BEATS = {
     title: "A losing day",
     about: "Every sale starts losing money. One agent keeps paying. The other is stopped by its wallet.",
     drawers: ["B", "B_FIXED"],
-    estSeconds: 420,
+    estSeconds: 690,
     gas: { BUYER: m(11), AGENT_B: m(11), RELAYER: m(2) },
   },
   hijack: {
     title: "A stolen key",
     about: "A web page tricks the AI, then a thief uses its key. See how much each wallet gives away.",
     drawers: ["A", "A_FIXED"],
-    estSeconds: 210,
+    estSeconds: 370,
     gas: { AGENT_A: m(10), RELAYER: m(2) },
   },
 } as const satisfies Record<string, { title: string; about: string; drawers: AgentName[]; estSeconds: number; gas: Partial<Record<Sender, bigint>> }>;
