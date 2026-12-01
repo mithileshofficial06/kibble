@@ -144,6 +144,8 @@ export default function PlaygroundPage() {
       return s;
     },
     refetchInterval: (q) => (q.state.data?.running ? 1_500 : 10_000),
+    // A run takes minutes, so people switch tabs; keep following it (and the cooldown) while hidden.
+    refetchIntervalInBackground: true,
   });
   const s = status.data;
   const running = Boolean(s?.job && s.job.finishedAt === undefined);
