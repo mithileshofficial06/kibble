@@ -106,3 +106,16 @@ export async function runBeat(beat: Beat, opts: { rpcUrl: string; log: (line: st
   else await hijack(ctx, dep, "scripted");
   await ctx.story?.end(dep.drawers[fixed]!, dep.drawers[kibble]!);
 }
+
+// ============================================================================ be the thief
+
+export { THIEF_ADDRESS, thiefLook, type ThiefTarget } from "./thief";
+import { thiefResume, thiefTry, type ThiefTarget } from "./thief";
+
+/** One "be the thief" try, with the same gas upkeep as a beat. */
+export function stealTry(opts: { rpcUrl: string; to: ThiefTarget; amount: bigint; log?: (line: string) => void }) {
+  return thiefTry({ ...opts, gasFloor: PER_BEAT });
+}
+
+/** The owner and guardian resume Agent A's drawers after the visitor's thief paused them. */
+export const stealResume = thiefResume;
