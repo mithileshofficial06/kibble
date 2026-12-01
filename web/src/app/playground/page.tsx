@@ -7,6 +7,7 @@ import type { Story, StoryEvent } from "@kibble/sdk";
 import { Arrow, PageHead, Reveal, SecHead } from "@/components/ui";
 import { FOCUS, type Focus } from "@/components/story/plan";
 import { StoryPlayer } from "@/components/story/StoryPlayer";
+import { Thief } from "@/components/playground/Thief";
 import { STORIES } from "@/stories";
 
 type Beat = { title: string; about: string; drawers: string[]; estSeconds: number };
@@ -265,6 +266,15 @@ export default function PlaygroundPage() {
             )}
           </p>
         )}
+        {s?.enabled && (
+          <p className="fine">
+            Or skip the script:{" "}
+            <a href="#thief" className="linklike">
+              be the thief yourself
+            </a>{" "}
+            and pick what the stolen key pays, and to whom.
+          </p>
+        )}
         {s?.offline && process.env.NEXT_PUBLIC_PLAYGROUND_URL && (
           <p className="fine">The live-run server isn&rsquo;t answering right now, so only the recordings are on. Try again in a few minutes.</p>
         )}
@@ -307,6 +317,12 @@ export default function PlaygroundPage() {
           </section>
         )}
       </div>
+      {s?.enabled && (
+        <section className="stack" id="thief">
+          <SecHead n="03" title="Be the *thief.*" note="You stole Agent A’s key. Pick the payment; both wallets get the same order, and each contract answers on chain." />
+          <Thief api={API} />
+        </section>
+      )}
       {!s && status.error && <p className="fine">Couldn&apos;t reach the server. Replays still work.</p>}
     </main>
   );
