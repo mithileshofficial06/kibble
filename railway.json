@@ -3,7 +3,7 @@
   "build": {
     "builder": "RAILPACK",
     "buildCommand": "pnpm --filter web build",
-    "watchPatterns": ["web/**", "agents/**", "packages/**", "deployments/**", "pnpm-lock.yaml", "railway.json"]
+    "watchPatterns": ["web/src/app/api/playground/**", "agents/src/**", "packages/kibble/src/**", "deployments/**", "pnpm-lock.yaml", "railway.json"]
   },
   "deploy": {
     "startCommand": "pnpm --filter web start",
