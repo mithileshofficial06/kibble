@@ -20,7 +20,26 @@ type Status = {
   fuelRuns?: number | null;
   fuelLow?: boolean;
   beats: Record<string, Beat>;
+  /** The live-run server didn't answer: only the recordings are offered. */
+  offline?: boolean;
 };
+
+/**
+ * Where "Run it for real" is served. The hosted site holds no keys, so NEXT_PUBLIC_PLAYGROUND_URL points
+ * it at a separate server that does (see docs/deploy.md). Unset: this server's own API.
+ */
+const API = `${(process.env.NEXT_PUBLIC_PLAYGROUND_URL ?? "").trim().replace(/\/$/, "")}/api/playground`;
+const OFFLINE: Status = { enabled: false, running: false, cooldownEndsAt: null, runsLeftToday: 0, beats: {}, offline: true };
+
+async function getStatus(since: number): Promise<Status> {
+  try {
+    const r = await fetch(`${API}?since=${since}`, { signal: AbortSignal.timeout(15_000) });
+    if (!r.ok) return OFFLINE;
+    return (await r.json()) as Status;
+  } catch {
+    return OFFLINE;
+  }
+}
 
 /** "about 5 min" / "about 40 s" */
 function about(seconds: number) {
@@ -99,13 +118,13 @@ export default function PlaygroundPage() {
     queryKey: ["playground"],
     queryFn: async (): Promise<Status> => {
       const since = events.current.list.length;
-      const s = (await (await fetch(`/api/playground?since=${since}`)).json()) as Status;
+      const s = await getStatus(since);
       if (s.job) {
         if (s.job.id !== events.current.job) {
           // a different run: fetch its events from the start
           events.current = { job: s.job.id, list: [] };
           if (since > 0) {
-            const again = (await (await fetch("/api/playground?since=0")).json()) as Status;
+            const again = await getStatus(0);
             if (again.job) events.current = { job: again.job.id, list: again.job.events };
             return again;
           }
@@ -134,7 +153,11 @@ export default function PlaygroundPage() {
     auto.current = false;
     clearTimeout(next.current);
     setError(null);
-    const r = await fetch("/api/playground", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ beat }) });
+    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ beat }) }).catch(() => null);
+    if (!r) {
+      setError("The live-run server didn't answer. Try again in a minute; the recordings below always work.");
+      return;
+    }
     if (!r.ok) {
       setError(((await r.json().catch(() => ({}))) as { error?: string }).error ?? `Error ${r.status}`);
       return;
@@ -221,6 +244,9 @@ export default function PlaygroundPage() {
               </button>
             )}
           </p>
+        )}
+        {s?.offline && process.env.NEXT_PUBLIC_PLAYGROUND_URL && (
+          <p className="fine">The live-run server isn&rsquo;t answering right now, so only the recordings are on. Try again in a few minutes.</p>
         )}
       </section>
 
