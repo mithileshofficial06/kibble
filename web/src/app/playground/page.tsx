@@ -31,12 +31,22 @@ type Status = {
 const API = `${(process.env.NEXT_PUBLIC_PLAYGROUND_URL ?? "").trim().replace(/\/$/, "")}/api/playground`;
 const OFFLINE: Status = { enabled: false, running: false, cooldownEndsAt: null, runsLeftToday: 0, beats: {}, offline: true };
 
+/** The last answer, and how many checks in a row have failed since. */
+const last: { good?: Status; misses: number } = { misses: 0 };
+
+/** A short blip (a busy testnet during a run) keeps the last answer; only a few misses in a row mean offline. */
 async function getStatus(since: number): Promise<Status> {
   try {
     const r = await fetch(`${API}?since=${since}`, { signal: AbortSignal.timeout(15_000) });
-    if (!r.ok) return OFFLINE;
-    return (await r.json()) as Status;
+    if (!r.ok) throw new Error(String(r.status));
+    const s = (await r.json()) as Status;
+    last.good = s;
+    last.misses = 0;
+    return s;
   } catch {
+    last.misses++;
+    // the same events again would be appended twice, so a kept answer carries none
+    if (last.good && last.misses < 4) return { ...last.good, job: last.good.job && { ...last.good.job, events: [] } };
     return OFFLINE;
   }
 }
