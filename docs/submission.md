@@ -16,6 +16,7 @@ Kibble gives every AI agent a locked tUSD8 drawer on Aevum. The agent's key hold
 **Links**
 - GitHub: https://github.com/mithileshofficial06/kibble
 - Live app: https://kibble-two-pi.vercel.app
+- Try it, no wallet needed: https://kibble-two-pi.vercel.app/playground (watch a recording at once, or start a real run on the testnet, 6 to 12 minutes)
 - Demo video: https://youtu.be/87PI4CCjGYQ (3:05)
 - Contracts on the explorer (verified): https://explorer-test.qday.info/address/0x296a2e00c0b934dfea4384572972cd4e46322afe
 - Transactions to check: https://github.com/mithileshofficial06/kibble/blob/main/EVIDENCE.md#transactions-to-check-on-the-explorer
@@ -99,4 +100,4 @@ Solidity 0.8.24, Foundry, OpenZeppelin, Slither; QDay Aevum testnet and tUSD8; T
 
 ## If Kibble is in the top 5 (Demo Day, 15 Dec 2026, 06:00 UTC)
 
-A 3 to 5 minute live call. On Vercel, "Run it for real" is switched off, so for the live part run the local server with the demo keys (`KIBBLE_PLAYGROUND=on`, see [deploy.md](deploy.md)) or show `pnpm kibble try` in a terminal. Keep the film ready as a backup.
+A 3 to 5 minute live call. "Run it for real" works on the hosted site (the live-run server on Railway, see [deploy.md](deploy.md#the-live-run-server-railway)), but a run takes 6 to 12 minutes: start "A stolen key" a few minutes before the call, or show `pnpm kibble try` in a terminal. Keep the film ready as a backup.
