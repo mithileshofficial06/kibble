@@ -74,6 +74,12 @@ Not done:
 - [x] New favicon (pellets stacked into a rising limit)
 - [x] Hero background redone as a technical drawing: purple glow removed (flat plum + grain), edge rulers, wide grid, registration marks, a dimension line with Agent A's earned limit T and a bracket with its max weekly loss (both read from the chain), and an "On chain" strip with the demo drawers' latest receipts and states (`Drawing.tsx`, `ChainStrip.tsx`). Checked on desktop and phone, live on Vercel.
 
+## Live runs on the hosted site (1 Dec 2026)
+- [x] Live-run server on Railway (`kibble-live`, trial credit, https://kibble-live-production.up.railway.app): a second copy of the app with the seven demo keys (testnet only; no model key or webhook). Vercel still holds no keys; its Playground calls this server (`web/next.config.ts`, `PLAYGROUND_ALLOWED_ORIGINS`). Redeploys only when the run code changes (`railway.json`).
+- [x] Three runs started from the Vercel page as a judge would: busy day 8 min, losing day 11.5 min (Kibble B paused 235 s after the price jump), stolen key 6 min (Kibble 0.000, fixed 0.150). EVIDENCE.md has the transaction links.
+- [x] Page fixes found on the way: the run buttons come back after the cooldown, a short server blip no longer hides a run, a background tab keeps following the run, real run lengths on the buttons.
+- [ ] Check Railway's credit use after a day (expected about $0.15/day). After the hackathon: delete the `kibble-live` project.
+
 ## Next steps (as of 27 Nov)
 Done: hosted on Vercel, contracts verified, film public on YouTube, submission text in `docs/submission.md`.
 1. The user submits on DoraHacks from `docs/submission.md` (by 10 Dec; deadline 11 Dec 08:00 UTC).
