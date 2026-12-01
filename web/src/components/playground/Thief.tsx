@@ -292,8 +292,11 @@ export function Thief({ api }: { api: string }) {
         <div className="notice good thief-stopped">
           <p>
             {stopped.map((k) => (k === "kibble" ? "Kibble" : "The fixed wallet")).join(" and ")} {stopped.length > 1 ? "are" : "is"}{" "}
-            {sides[stopped[0]].state.toLowerCase()}. Every payment with this key is refused now, and the key can&rsquo;t undo it: only the owner and the
-            guardian, signing together, can.
+            {sides[stopped[0]].state.toLowerCase()}.{" "}
+            {sides[stopped[0]].state === "Paused"
+              ? "Every payment with this key is refused now."
+              : "It kept overspending or losing, so its spending money isn't refilled until it makes a profit."}{" "}
+            The key can&rsquo;t undo this: only the owner and the guardian, signing together, can.
           </p>
           <button className="btn small secondary" type="button" disabled={sending !== null || l.busy || outOfTries} onClick={() => void resume()}>
             {sending === "resume" ? "Owner and guardian signing…" : "Play the owner: resume it"}
