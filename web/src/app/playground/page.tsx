@@ -149,6 +149,14 @@ export default function PlaygroundPage() {
   const running = Boolean(s?.job && s.job.finishedAt === undefined);
   const coolingFor = s?.cooldownEndsAt ? Math.max(0, Math.ceil((s.cooldownEndsAt - Date.now()) / 1000)) : 0;
   const canRun = Boolean(s?.enabled && !s.running && coolingFor <= 0 && s.runsLeftToday > 0 && s.fuelRuns !== 0);
+  // The server's answer doesn't change during a cooldown, so count it down here or the buttons stay off.
+  const cooling = coolingFor > 0;
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!cooling) return;
+    const t = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [cooling]);
 
   function show() {
     setTimeout(() => stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
