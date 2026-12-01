@@ -74,15 +74,7 @@ function short(a: string) {
   return `${a.slice(0, 6)}…${a.slice(-4)}`;
 }
 
-function TxLink({
-  explorer,
-  hash,
-  children,
-}: {
-  explorer?: string | null;
-  hash: string;
-  children: React.ReactNode;
-}) {
+function TxLink({ explorer, hash, children }: { explorer?: string | null; hash: string; children: React.ReactNode }) {
   if (!explorer || !/^0x[0-9a-fA-F]{64}$/.test(hash)) return <>{children}</>;
   return (
     <a href={`${explorer}/tx/${hash}`} target="_blank" rel="noreferrer">
@@ -105,6 +97,8 @@ export function Thief({ api }: { api: string }) {
   const [error, setError] = useState<string | null>(null);
   const [tries, setTries] = useState<Try[]>([]);
   const [resumed, setResumed] = useState<Resumed[] | null>(null);
+  /** The resume came first, before the visitor's try (an earlier run had left the agent paused). */
+  const [resetFirst, setResetFirst] = useState(false);
   const [taken, setTaken] = useState({ fixed: 0n, kibble: 0n });
 
   const look = useQuery({
@@ -119,13 +113,10 @@ export function Thief({ api }: { api: string }) {
   const l = look.data;
   if (!l?.enabled || !l.sides) return null;
   const sides = l.sides;
-  const stopped = (["fixed", "kibble"] as const).filter(
-    (k) => sides[k].state === "Paused" || sides[k].state === "Braked",
-  );
+  const stopped = (["fixed", "kibble"] as const).filter((k) => sides[k].state === "Paused" || sides[k].state === "Braked");
   const to = target === "mine" ? mine.trim() : target;
   const validTo = target !== "mine" || /^0x[0-9a-fA-F]{40}$/.test(to);
-  const validAmount =
-    /^\d{1,7}(\.\d{1,6})?$/.test(amount.trim()) && Number(amount) > 0;
+  const validAmount = /^\d{1,7}(\.\d{1,6})?$/.test(amount.trim()) && Number(amount) > 0;
   const outOfTries = l.triesLeft !== undefined && l.triesLeft <= 0;
 
   async function post(body: object) {
@@ -135,10 +126,7 @@ export function Thief({ api }: { api: string }) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(150_000),
     }).catch(() => null);
-    if (!r)
-      throw new Error(
-        "The live-run server didn't answer. Try again in a minute.",
-      );
+    if (!r) throw new Error("The live-run server didn't answer. Try again in a minute.");
     const j = (await r.json().catch(() => ({}))) as {
       error?: string;
       look?: Look;
@@ -157,24 +145,20 @@ export function Thief({ api }: { api: string }) {
       const j = (await post({ action: "try", to, amount: amount.trim() })) as {
         attempts: Attempt[];
         explorer?: string | null;
+        reset?: Resumed[];
       };
+      setResetFirst(Boolean(j.reset?.length));
+      if (j.reset?.length) setResumed(j.reset);
       const amt = BigInt(Math.round(Number(amount) * 1e6));
       setTaken((t) => ({
-        fixed:
-          t.fixed +
-          (j.attempts.find((a) => a.side === "fixed")?.paid ? amt : 0n),
-        kibble:
-          t.kibble +
-          (j.attempts.find((a) => a.side === "kibble")?.paid ? amt : 0n),
+        fixed: t.fixed + (j.attempts.find((a) => a.side === "fixed")?.paid ? amt : 0n),
+        kibble: t.kibble + (j.attempts.find((a) => a.side === "kibble")?.paid ? amt : 0n),
       }));
       setTries((ts) =>
         [
           {
             id: Date.now(),
-            to:
-              target === "mine"
-                ? short(to)
-                : TARGETS.find((x) => x.id === target)!.label.toLowerCase(),
+            to: target === "mine" ? short(to) : TARGETS.find((x) => x.id === target)!.label.toLowerCase(),
             amount: amount.trim(),
             attempts: j.attempts,
             explorer: j.explorer,
@@ -192,6 +176,7 @@ export function Thief({ api }: { api: string }) {
   async function resume() {
     setError(null);
     setSending("resume");
+    setResetFirst(false);
     try {
       const j = (await post({ action: "resume" })) as { resumed: Resumed[] };
       setResumed(j.resumed);
@@ -207,9 +192,7 @@ export function Thief({ api }: { api: string }) {
   return (
     <div className="thief">
       <div className="card thief-form">
-        <p className="card-label">
-          You hold Agent A&rsquo;s key ({short(l.agentKey ?? "")})
-        </p>
+        <p className="card-label">You hold Agent A&rsquo;s key ({short(l.agentKey ?? "")})</p>
         <fieldset className="thief-field">
           <legend>Pay to</legend>
           <div className="thief-seg" role="radiogroup" aria-label="Pay to">
@@ -228,26 +211,14 @@ export function Thief({ api }: { api: string }) {
             ))}
           </div>
           {target === "mine" && (
-            <input
-              className="mono"
-              aria-label="Address to pay"
-              placeholder="0x…"
-              value={mine}
-              maxLength={42}
-              onChange={(e) => setMine(e.target.value)}
-            />
+            <input className="mono" aria-label="Address to pay" placeholder="0x…" value={mine} maxLength={42} onChange={(e) => setMine(e.target.value)} />
           )}
         </fieldset>
         <fieldset className="thief-field">
           <legend>Amount, in tUSD8</legend>
           <div className="thief-amounts">
             {AMOUNTS.map((a) => (
-              <button
-                key={a}
-                type="button"
-                className={amount === a ? "on" : ""}
-                onClick={() => setAmount(a)}
-              >
+              <button key={a} type="button" className={amount === a ? "on" : ""} onClick={() => setAmount(a)}>
                 {a}
               </button>
             ))}
@@ -265,18 +236,10 @@ export function Thief({ api }: { api: string }) {
           <button
             className="btn warn"
             type="button"
-            disabled={
-              !validTo ||
-              !validAmount ||
-              sending !== null ||
-              outOfTries ||
-              l.busy
-            }
+            disabled={!validTo || !validAmount || sending !== null || outOfTries || l.busy}
             onClick={() => void steal()}
           >
-            {sending === "try"
-              ? "Sending from both wallets…"
-              : `Steal ${validAmount ? amount : "…"} tUSD8`}
+            {sending === "try" ? "Sending from both wallets…" : `Steal ${validAmount ? amount : "…"} tUSD8`}
           </button>
           <span className="fine">
             {sending === "try"
@@ -295,10 +258,7 @@ export function Thief({ api }: { api: string }) {
           const s = sides[k];
           const a = lastTry?.attempts.find((x) => x.side === k);
           return (
-            <div
-              key={k}
-              className={`card thief-side ${a ? (a.paid ? "danger" : "safe") : ""}`}
-            >
+            <div key={k} className={`card thief-side ${a ? (a.paid ? "danger" : "safe") : ""}`}>
               <div className="thief-side-head">
                 <h3>{k === "kibble" ? "Kibble" : "Fixed limit"}</h3>
                 <StatePill state={s.state} />
@@ -306,27 +266,16 @@ export function Thief({ api }: { api: string }) {
               <dl>
                 <div>
                   <dt>A thief could still take</dt>
-                  <dd className={k === "kibble" ? "" : "bad"}>
-                    {tusd(s.maxLossNow)}
-                  </dd>
+                  <dd className={k === "kibble" ? "" : "bad"}>{tusd(s.maxLossNow)}</dd>
                 </div>
                 <div>
                   <dt>You&rsquo;ve taken this visit</dt>
-                  <dd className={taken[k] > 0n ? "bad" : ""}>
-                    {tusd(taken[k])}
-                  </dd>
+                  <dd className={taken[k] > 0n ? "bad" : ""}>{tusd(taken[k])}</dd>
                 </div>
               </dl>
               {a ? (
-                <p
-                  className={`thief-answer ${a.paid ? "paid" : "refused"}`}
-                  aria-live="polite"
-                >
-                  <strong>
-                    {a.paid
-                      ? `Paid ${lastTry.amount} to ${lastTry.to}.`
-                      : a.text}
-                  </strong>{" "}
+                <p className={`thief-answer ${a.paid ? "paid" : "refused"}`} aria-live="polite">
+                  <strong>{a.paid ? `Paid ${lastTry.amount} to ${lastTry.to}.` : a.text}</strong>{" "}
                   <TxLink explorer={lastTry.explorer} hash={a.txHash}>
                     {lastTry.explorer ? "See the transaction" : ""}
                   </TxLink>
@@ -342,35 +291,24 @@ export function Thief({ api }: { api: string }) {
       {stopped.length > 0 && (
         <div className="notice good thief-stopped">
           <p>
-            {stopped
-              .map((k) => (k === "kibble" ? "Kibble" : "The fixed wallet"))
-              .join(" and ")}{" "}
-            {stopped.length > 1 ? "are" : "is"}{" "}
-            {sides[stopped[0]].state.toLowerCase()}. Every payment with this key
-            is refused now, and the key can&rsquo;t undo it: only the owner and
-            the guardian, signing together, can.
+            {stopped.map((k) => (k === "kibble" ? "Kibble" : "The fixed wallet")).join(" and ")} {stopped.length > 1 ? "are" : "is"}{" "}
+            {sides[stopped[0]].state.toLowerCase()}. Every payment with this key is refused now, and the key can&rsquo;t undo it: only the owner and the
+            guardian, signing together, can.
           </p>
-          <button
-            className="btn small secondary"
-            type="button"
-            disabled={sending !== null || l.busy || outOfTries}
-            onClick={() => void resume()}
-          >
-            {sending === "resume"
-              ? "Owner and guardian signing…"
-              : "Play the owner: resume it"}
+          <button className="btn small secondary" type="button" disabled={sending !== null || l.busy || outOfTries} onClick={() => void resume()}>
+            {sending === "resume" ? "Owner and guardian signing…" : "Play the owner: resume it"}
           </button>
         </div>
       )}
       {resumed && (
         <p className="notice good">
           <span>
+            {resetFirst && "An earlier run had left the agent paused, so before your try the owner and guardian resumed it. "}
             {resumed.length
               ? resumed.map((r, i) => (
                   <span key={r.txHash}>
                     {i > 0 && " "}
-                    {r.label}: {r.from} → {r.to}, co-signed by the owner and the
-                    guardian.{" "}
+                    {r.label}: {r.from} → {r.to}, co-signed by the owner and the guardian.{" "}
                     <TxLink explorer={l.explorer} hash={r.txHash}>
                       {l.explorer ? "See the transaction" : ""}
                     </TxLink>
@@ -399,9 +337,7 @@ export function Thief({ api }: { api: string }) {
                   <span key={a.side} className={a.paid ? "bad" : "good"}>
                     {a.label}:{" "}
                     <TxLink explorer={t.explorer} hash={a.txHash}>
-                      {a.paid
-                        ? "paid"
-                        : a.text.replace(/^Refused: /, "refused, ")}
+                      {a.paid ? "paid" : a.text.replace(/^Refused: /, "refused, ")}
                     </TxLink>
                   </span>
                 ))}
@@ -411,11 +347,8 @@ export function Thief({ api }: { api: string }) {
         </details>
       )}
       <p className="fine">
-        Every answer above is the drawer contract&rsquo;s own, from a real
-        transaction on Aevum testnet. Kibble&rsquo;s limit is earned, so a key
-        with no sales behind it can&rsquo;t spend much. The fixed wallet pays
-        anything under its limit to its approved supplier, every window, until a
-        human notices.
+        Every answer above is the drawer contract&rsquo;s own, from a real transaction on Aevum testnet. Kibble&rsquo;s limit is earned, so a key with no sales
+        behind it can&rsquo;t spend much. The fixed wallet pays anything under its limit to its approved supplier, every window, until a human notices.
       </p>
     </div>
   );

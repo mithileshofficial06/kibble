@@ -16,6 +16,8 @@ export const dynamic = "force-dynamic";
 
 /** The most one try may ask for. Any amount is safe (the drawers decide), this only keeps the input sane. */
 const MAX_AMOUNT = 1_000_000;
+/** After this long with no tries, the next try starts by resuming a paused drawer. */
+const FRESH_AFTER_MS = 10 * 60_000;
 
 type Look = Awaited<ReturnType<Awaited<ReturnType<typeof loadBeats>>["thiefLook"]>>;
 const cache: { look?: Look; at: number; reading?: Promise<Look> } = { at: 0 };
@@ -50,9 +52,21 @@ export function OPTIONS(req: NextRequest) {
 export async function GET(req: NextRequest) {
   if (!enabled()) return json(req, { enabled: false });
   try {
-    return json(req, { enabled: true, ...(await look()), triesLeft: triesLeft(clientIp(req)), busy: Boolean(busy()) });
+    return json(req, {
+      enabled: true,
+      ...(await look()),
+      triesLeft: triesLeft(clientIp(req)),
+      busy: Boolean(busy()),
+    });
   } catch {
-    return json(req, { enabled: true, error: "Couldn't read the drawers from the testnet just now." }, 502);
+    return json(
+      req,
+      {
+        enabled: true,
+        error: "Couldn't read the drawers from the testnet just now.",
+      },
+      502,
+    );
   }
 }
 
@@ -75,16 +89,27 @@ async function act(req: NextRequest) {
   const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
   if (foreign(req)) return fail("Only the Kibble site can use the stolen key.", 403);
   if (!enabled()) return fail("The playground is switched off on this server.", 503);
-  const body = (await req.json().catch(() => ({}))) as { action?: unknown; to?: unknown; amount?: unknown };
+  const body = (await req.json().catch(() => ({}))) as {
+    action?: unknown;
+    to?: unknown;
+    amount?: unknown;
+  };
 
   let run: () => Promise<unknown>;
   if (body.action === "try") {
     const amount = parseAmount(body.amount);
     if (amount === null) return fail(`Pick an amount between 0.000001 and ${MAX_AMOUNT.toLocaleString("en-US")} tUSD8.`, 400);
-    const to = body.to === "thief" || body.to === "supplier" ? body.to : typeof body.to === "string" && isAddress(body.to.trim()) ? (body.to.trim() as Address) : null;
+    const to =
+      body.to === "thief" || body.to === "supplier" ? body.to : typeof body.to === "string" && isAddress(body.to.trim()) ? (body.to.trim() as Address) : null;
     if (!to) return fail("Pick who gets paid: the thief, the agent's supplier, or a valid 0x address.", 400);
-    const { stealTry } = await loadBeats();
-    run = () => stealTry({ rpcUrl: rpcUrl(), to, amount });
+    const { stealResume, stealTry } = await loadBeats();
+    run = async () => {
+      // A new visitor starts from a working agent: if a run or an earlier thief left a drawer paused, the
+      // owner and guardian resume it first (one transaction carrying both signatures, reported back to the page).
+      const fresh = !state.thiefLastAt || Date.now() - state.thiefLastAt > FRESH_AFTER_MS;
+      const reset = fresh ? (await stealResume({ rpcUrl: rpcUrl() })).resumed : [];
+      return { ...(await stealTry({ rpcUrl: rpcUrl(), to, amount })), reset };
+    };
   } else if (body.action === "resume") {
     const { stealResume } = await loadBeats();
     run = () => stealResume({ rpcUrl: rpcUrl() });
@@ -104,8 +129,13 @@ async function act(req: NextRequest) {
   (state.thiefPerIp ??= new Map()).set(ip, (state.thiefPerIp.get(ip) ?? 0) + 1);
   try {
     const result = await run();
+    if (body.action === "try") state.thiefLastAt = Date.now();
     const after = await look(true).catch(() => undefined);
-    return NextResponse.json({ ...(result as object), look: after, triesLeft: triesLeft(ip) });
+    return NextResponse.json({
+      ...(result as object),
+      look: after,
+      triesLeft: triesLeft(ip),
+    });
   } catch (e) {
     const short = (e as { shortMessage?: string })?.shortMessage;
     return fail(`The testnet didn't take it: ${short ?? (e instanceof Error ? e.message : String(e))}`.slice(0, 300), 502);

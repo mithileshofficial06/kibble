@@ -41,6 +41,8 @@ export type State = {
   /** "Be the thief" tries today, in total and per visitor (the day rolls with the runs'). */
   thiefTries?: number;
   thiefPerIp?: Map<string, number>;
+  /** When the last "be the thief" try ran (a new visitor's first try starts from a resumed drawer). */
+  thiefLastAt?: number;
 };
 
 // Survives hot reloads in `next dev`.
