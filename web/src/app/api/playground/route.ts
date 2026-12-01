@@ -3,6 +3,7 @@
 // Off unless KIBBLE_PLAYGROUND=on. Needs the demo keys (KIBBLE_WALLETS=<path to .env>, or
 // OWNER_/GUARDIAN_/AGENT_A_/AGENT_B_/SUPPLIER_/BUYER_/RELAYER_PRIVATE_KEY) and PLAYGROUND_RPC_URL.
 // Limits: one run at a time, a global cooldown, a per-IP daily limit and a global daily limit.
+// PLAYGROUND_ALLOWED_ORIGINS lets another site (the hosted one, which holds no keys) call it.
 // State lives in this server process, so run it with `next start` (a long-running server), not
 // short-lived serverless functions.
 import { resolve } from "node:path";
@@ -119,14 +120,58 @@ async function loadBeats() {
   return import("@kibble/agents/playground");
 }
 
+/**
+ * Other sites allowed to call this API from the browser (comma-separated origins), so the hosted site
+ * (no keys) can use a separate server that holds the demo keys. Same-origin calls always work.
+ */
+function allowedOrigins() {
+  return (process.env.PLAYGROUND_ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((o) => o.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+}
+
+function corsHeaders(req: NextRequest): Record<string, string> {
+  const origin = req.headers.get("origin");
+  if (!origin || !allowedOrigins().includes(origin)) return {};
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type",
+    "access-control-max-age": "600",
+    vary: "Origin",
+  };
+}
+
+/** A browser call from a site that is neither this one nor an allowed one. */
+function foreign(req: NextRequest) {
+  const origin = req.headers.get("origin");
+  return Boolean(origin && origin !== req.nextUrl.origin && !allowedOrigins().includes(origin));
+}
+
+function json(req: NextRequest, body: unknown, status = 200) {
+  return NextResponse.json(body, { status, headers: corsHeaders(req) });
+}
+
+export function OPTIONS(req: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: corsHeaders(req) });
+}
+
 export async function GET(req: NextRequest) {
   const { BEATS } = await loadBeats();
   await refreshFuel();
   const since = Math.max(0, Math.floor(Number(req.nextUrl.searchParams.get("since")) || 0));
-  return NextResponse.json({ ...view(since), beats: publicBeats(BEATS) });
+  return json(req, { ...view(since), beats: publicBeats(BEATS) });
 }
 
 export async function POST(req: NextRequest) {
+  const res = await start(req);
+  for (const [k, v] of Object.entries(corsHeaders(req))) res.headers.set(k, v);
+  return res;
+}
+
+async function start(req: NextRequest) {
+  if (foreign(req)) return NextResponse.json({ error: "Runs can only be started from the Kibble site." }, { status: 403 });
   if (!enabled()) return NextResponse.json({ error: "The playground is switched off on this server." }, { status: 503 });
   const { BEATS, isBeat, runBeat } = await loadBeats();
   const body = (await req.json().catch(() => ({}))) as { beat?: unknown };
