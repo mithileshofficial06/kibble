@@ -79,15 +79,23 @@ function rpcUrl() {
   return process.env.PLAYGROUND_RPC_URL?.trim() || "https://rpc-test.qday.info";
 }
 
+let fuelReading: Promise<void> | undefined;
+
 /** Re-read the gas left at most once a minute (and after every run). A read error leaves it unknown. */
-async function refreshFuel(force = false) {
-  if (!enabled() || (!force && state.fuel && Date.now() - state.fuel.at < 60_000)) return;
+function refreshFuel(force = false): Promise<void> {
+  if (!enabled() || (!force && state.fuel && Date.now() - state.fuel.at < 60_000)) return Promise.resolve();
+  // One read at a time; a slow testnet must not pile up reads.
+  return (fuelReading ??= readFuel().finally(() => (fuelReading = undefined)));
+}
+
+async function readFuel() {
   try {
     const { fuel } = await loadBeats();
     const beats = await fuel(rpcUrl());
     state.fuel = { beats: Number.isFinite(beats) ? beats : 9999, at: Date.now() };
   } catch {
-    state.fuel = undefined;
+    // Keep the last figure (and try again in a minute) rather than making the next visitor wait.
+    if (state.fuel) state.fuel.at = Date.now();
   }
 }
 
@@ -159,7 +167,10 @@ export function OPTIONS(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   const { BEATS } = await loadBeats();
-  await refreshFuel();
+  // Only the first read waits; after that the page gets an answer at once and the gas figure catches up
+  // (a busy testnet during a run made status checks time out).
+  if (state.fuel) void refreshFuel();
+  else await refreshFuel();
   const since = Math.max(0, Math.floor(Number(req.nextUrl.searchParams.get("since")) || 0));
   return json(req, { ...view(since), beats: publicBeats(BEATS) });
 }
