@@ -306,7 +306,8 @@ export function Thief({ api }: { api: string }) {
       {resumed && (
         <p className="notice good">
           <span>
-            {resetFirst && "An earlier run had left the agent paused, so before your try the owner and guardian resumed it. "}
+            {resetFirst &&
+              `An earlier run or visitor had left the agent ${resumed[0]?.from.toLowerCase() ?? "stopped"}, so before your try the owner and guardian resumed it. `}
             {resumed.length
               ? resumed.map((r, i) => (
                   <span key={r.txHash}>
