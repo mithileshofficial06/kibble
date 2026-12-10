@@ -1,0 +1,52 @@
+{
+  "account": "0xB892e9Db0DA4e15cc8854a2458e725C842674824",
+  "txs": [
+    {
+      "step": "Owner deploys the agent's smart account (Kernel v3.1 factory)",
+      "tx": "0x0e2abc5ee69a7a9ff202527ff752ea3305f68af806e9a1d091cbef66bf6f1aad"
+    },
+    {
+      "step": "Owner sends the smart account 0.02 tQDAY for gas",
+      "tx": "0xa91b6dc71849a920f39b525cc09d53ab87228402526f14b387a5096de5273ba5"
+    },
+    {
+      "step": "The agent buys from its approved supplier (UserOperation): Refused: over the cost ceiling (spend too high for the value earned)",
+      "tx": "0x77d86c9728d9949d546c8514722ceb974b841a23892f92ce87c3c072c110956a",
+      "userOp": "0x928223a46b691cf30eaceabba97f2aa6a90de810056dd08cc98f24fcb963df59"
+    },
+    {
+      "step": "A customer buys from the agent for 0.020 tUSD8",
+      "tx": "0x74547619f03baf6a2875b6349f231e534104537da5a521dfaa6694325ea1bf10"
+    },
+    {
+      "step": "The agent buys its input from the approved supplier for that sale (UserOperation): Paid 0.005 tUSD8",
+      "tx": "0x9b39b51f1ec5ff6ab1553969027deb1dd08a3c4508bb5bf541fd000f0f15d01a",
+      "userOp": "0x23e6f0cbeb093d28d5483e53fecb07cbc0333289f1bbcc248e6bbe4d03449395"
+    },
+    {
+      "step": "The customer confirms delivery: the sale clears as earned value",
+      "tx": "0x4bb0a4ff249721a842b2b52fc7d91526d1c0b854d9f59d7a88da1b6af9c5ee80"
+    },
+    {
+      "step": "Thief pays itself the whole allowance: Refused: not an approved payee, and no stranger budget is left",
+      "tx": "0xe515e6f0a3dda54fd99e279865e0a8a9276cdf877660aa1b31c1a0ac26412a4b",
+      "userOp": "0x13a7317cf1d0b72aceafdd6d59229e019096b9c1e34b7abb6d7c9d66b2276882"
+    },
+    {
+      "step": "Thief buys from the approved supplier, try 1: Refused: over the cost ceiling (spend too high for the value earned)",
+      "tx": "0x03a2f8e359329f734124ce5517c8d2eb844419b0671386aaff45f39dcd13e0ff",
+      "userOp": "0x7daf0835dc416ce240cfd7d31da4543afcf78c55f749ee42a62328ff760b22cf"
+    },
+    {
+      "step": "Thief buys from the approved supplier, try 2: Refused: over the cost ceiling (spend too high for the value earned)",
+      "tx": "0x28d74c76298397ea94fcb1a26c9e7b616ab86e4976f7eb82276ce83b2cabec97",
+      "userOp": "0x2b19e3ad0eb77e8ee4b635f1e2f21644954b32f76c6a21cf8fa266acada9dba1"
+    },
+    {
+      "step": "Thief buys from the approved supplier, try 3: Refused: the agent is paused",
+      "tx": "0xc4834789b479497be446c6d0d67e839344316b08d427defb264df59f812786d5",
+      "userOp": "0xb790663d22585748df652359eec3a5edaef36732bc140a1e947361d81168e227"
+    }
+  ],
+  "drawer": "0x497f99D266De6e41FfE0B9649e879975AD92865A"
+}

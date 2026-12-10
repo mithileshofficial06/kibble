@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Kibble Agent A",
+    "drawer": "0xea44B3a2481ceA281B1Cad4fFf631868D2b50cB3",
+    "agentKey": "0x136b88D1348f2A030a621002e054864bEb21Ab72",
+    "agentId": "1881",
+    "tx": "0x57cb3cbfe0d60492c4ca79ab76daf513c5bd2d7bc258b2c0485f371a6dc2b936"
+  },
+  {
+    "name": "Kibble Agent B",
+    "drawer": "0x9F2bbc7CB95df0067211158D0d722919e022bf93",
+    "agentKey": "0x2D6BF01Ff5A1E094f4a78D3AFF6D66596f39861A",
+    "agentId": "1882",
+    "tx": "0x3626d42a30b15a2937054289bc5b3c6322a7d952668f606fb917760777f3b58a"
+  },
+  {
+    "name": "Kibble Agent A (smart account)",
+    "drawer": "0x497f99D266De6e41FfE0B9649e879975AD92865A",
+    "agentKey": "0xB892e9Db0DA4e15cc8854a2458e725C842674824",
+    "agentId": "1883",
+    "tx": "0xd53ebaa9a5612d6d8d78c539c076d30562d03dd0e04fcc388e2ab1dda0caa1ad"
+  }
+]

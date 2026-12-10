@@ -1,0 +1,5 @@
+
+
+Kibble Agent A: ERC-8004 agent #1881. https://explorer-test.qday.info/token/0xF45E7f39Caba1d2055f613970575a7e7069636Be/instance/1881 (tx https://explorer-test.qday.info/tx/0x57cb3cbfe0d60492c4ca79ab76daf513c5bd2d7bc258b2c0485f371a6dc2b936)
+Kibble Agent B: ERC-8004 agent #1882. https://explorer-test.qday.info/token/0xF45E7f39Caba1d2055f613970575a7e7069636Be/instance/1882 (tx https://explorer-test.qday.info/tx/0x3626d42a30b15a2937054289bc5b3c6322a7d952668f606fb917760777f3b58a)
+Kibble Agent A (smart account): ERC-8004 agent #1883. https://explorer-test.qday.info/token/0xF45E7f39Caba1d2055f613970575a7e7069636Be/instance/1883 (tx https://explorer-test.qday.info/tx/0xd53ebaa9a5612d6d8d78c539c076d30562d03dd0e04fcc388e2ab1dda0caa1ad)

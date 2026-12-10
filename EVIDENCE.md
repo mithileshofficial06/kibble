@@ -238,6 +238,39 @@ The hosted Playground's “Run it for real” buttons now go to a live-run serve
 
 The server answered every status check (no errors in its logs). Two page fixes came out of these runs: the run buttons now come back on by themselves after the 60 s cooldown, and a short blip from the server no longer hides a run in progress.
 
+## A smart-account agent through QDay's bundler (11 Dec 2026)
+
+The agent can be an ERC-4337 smart account with no change to the contracts: the drawer only checks that `msg.sender` is its agent. Here the agent is a Kernel v3.1 account [`0xB892…4824`](https://explorer-test.qday.info/address/0xB892e9Db0DA4e15cc8854a2458e725C842674824) (its signer is Agent A's key), with its own drawer [`0x497f…865A`](https://explorer-test.qday.info/address/0x497f99D266De6e41FfE0B9649e879975AD92865A), and every payment is a UserOperation sent through QDay's public bundler (`https://bundler.qday.info`, EntryPoint v0.7).
+
+Kibble answers a refusal with `false` and a `Refused` event instead of a revert. So a stolen key's UserOperation is not dropped in the bundler's simulation: it lands on chain, and the strike it earns stays.
+
+Run: `RPC_URL=https://rpc-test.qday.info pnpm --filter @kibble/agents smart-agent` ([log](docs/runs/smart-agent-testnet-2026-12-11.txt), [addresses and hashes](docs/runs/smart-agent-44005.json)).
+
+| Stage | What happens | Transaction |
+|---|---|---|
+| **Set-up** | The owner deploys the agent's smart account with a plain call to the Kernel v3.1 factory (the factory isn't staked, so a bundler won't deploy it) | [`0x0e2abc5e…6f1aad`](https://explorer-test.qday.info/tx/0x0e2abc5ee69a7a9ff202527ff752ea3305f68af806e9a1d091cbef66bf6f1aad) |
+|  | The owner sends the account 0.02 tQDAY for its gas (no tUSD8 paymaster on Aevum) | [`0xa91b6dc7…273ba5`](https://explorer-test.qday.info/tx/0xa91b6dc71849a920f39b525cc09d53ab87228402526f14b387a5096de5273ba5) |
+| **Before any sale** | The agent buys from its approved supplier (UserOperation): **refused**, over the cost ceiling, strike 1. An agent can't spend what it hasn't earned (UserOperation `0x928223a4…63df59`) | [`0x77d86c97…10956a`](https://explorer-test.qday.info/tx/0x77d86c9728d9949d546c8514722ceb974b841a23892f92ce87c3c072c110956a) |
+| **Earning** | A customer buys from the agent for 0.020 tUSD8 (income pending) | [`0x74547619…a1bf10`](https://explorer-test.qday.info/tx/0x74547619f03baf6a2875b6349f231e534104537da5a521dfaa6694325ea1bf10) |
+|  | The agent buys its input for that sale from the approved supplier (UserOperation): **paid 0.005** (UserOperation `0x23e6f0cb…449395`) | [`0x9b39b51f…15d01a`](https://explorer-test.qday.info/tx/0x9b39b51f1ec5ff6ab1553969027deb1dd08a3c4508bb5bf541fd000f0f15d01a) |
+|  | The customer confirms delivery: the sale clears as earned value | [`0x4bb0a4ff…c5ee80`](https://explorer-test.qday.info/tx/0x4bb0a4ff249721a842b2b52fc7d91526d1c0b854d9f59d7a88da1b6af9c5ee80) |
+| **Stolen key** | The thief signs a UserOperation paying itself the whole allowance: **refused**, not an approved payee and no stranger budget left (UserOperation `0x13a7317c…276882`) | [`0xe515e6f0…412a4b`](https://explorer-test.qday.info/tx/0xe515e6f0a3dda54fd99e279865e0a8a9276cdf877660aa1b31c1a0ac26412a4b) |
+|  | The thief buys from the approved supplier: **refused**, over the cost ceiling; the drawer brakes (strike 2) (UserOperation `0x7daf0835…0b22cf`) | [`0x03a2f8e3…13e0ff`](https://explorer-test.qday.info/tx/0x03a2f8e359329f734124ce5517c8d2eb844419b0671386aaff45f39dcd13e0ff) |
+|  | Again: **refused**, over the cost ceiling (UserOperation `0x2b19e3ad…a9dba1`) | [`0x28d74c76…abec97`](https://explorer-test.qday.info/tx/0x28d74c76298397ea94fcb1a26c9e7b616ab86e4976f7eb82276ce83b2cabec97) |
+|  | Again: **refused**, the agent is paused (strike 3). The thief got 0.000 (UserOperation `0xb790663d…68e227`) | [`0xc4834789…2786d5`](https://explorer-test.qday.info/tx/0xc4834789b479497be446c6d0d67e839344316b08d427defb264df59f812786d5) |
+
+End state: Paused, 3 strikes, 0.005 spent (on the sale), and `maxLossNow()` 0.000: the most a stolen key can take now is nothing.
+
+## The demo agents in QDay's ERC-8004 registry (11 Dec 2026)
+
+QDay's AgentIdentity contract ([`0xF45E…36Be`](https://explorer-test.qday.info/address/0xF45E7f39Caba1d2055f613970575a7e7069636Be), an ERC-721 behind an EIP-1967 proxy) holds an id for each demo agent. The starter kit says the registry is still in internal testing, so this is an extra. Each id's registration file names the agent's drawer and its page; the drawer's `TrackRecord` events are the agent's earned history. Run: `RPC_URL=https://rpc-test.qday.info pnpm --filter @kibble/agents register-8004` ([ids](docs/runs/erc8004-44005.json)).
+
+| Agent | ERC-8004 id | Drawer | Transaction |
+|---|---|---|---|
+| Kibble Agent A | [#1881](https://explorer-test.qday.info/token/0xF45E7f39Caba1d2055f613970575a7e7069636Be/instance/1881) | [`0xea44…0cB3`](https://explorer-test.qday.info/address/0xea44B3a2481ceA281B1Cad4fFf631868D2b50cB3) | [`0x57cb3cbf…c2b936`](https://explorer-test.qday.info/tx/0x57cb3cbfe0d60492c4ca79ab76daf513c5bd2d7bc258b2c0485f371a6dc2b936) |
+| Kibble Agent B | [#1882](https://explorer-test.qday.info/token/0xF45E7f39Caba1d2055f613970575a7e7069636Be/instance/1882) | [`0x9F2b…bf93`](https://explorer-test.qday.info/address/0x9F2bbc7CB95df0067211158D0d722919e022bf93) | [`0x3626d42a…f3b58a`](https://explorer-test.qday.info/tx/0x3626d42a30b15a2937054289bc5b3c6322a7d952668f606fb917760777f3b58a) |
+| Kibble Agent A (smart account) | [#1883](https://explorer-test.qday.info/token/0xF45E7f39Caba1d2055f613970575a7e7069636Be/instance/1883) | [`0x497f…865A`](https://explorer-test.qday.info/address/0x497f99D266De6e41FfE0B9649e879975AD92865A) | [`0xd53ebaa9…caa1ad`](https://explorer-test.qday.info/tx/0xd53ebaa9a5612d6d8d78c539c076d30562d03dd0e04fcc388e2ab1dda0caa1ad) |
+
 ## Tests now
 
 181 run in CI style: 175 local and 6 on a fork of Aevum (167 are Kibble's, 14 the starter kit's). `make attacks` and `make sim` add the [attack table](docs/attacks.md) and the [simulation](docs/simulation.md). See [docs/security.md](docs/security.md) for coverage and Slither.

@@ -94,10 +94,14 @@ Done: hosted on Vercel, contracts verified, film public on YouTube, submission t
 3. Optional: two or three outside testers on testnet, listed honestly in EVIDENCE.md.
 4. Demo Day (15 Dec 06:00 UTC, if top 5): rehearse.
 
-## Field check (10 Dec 2026, 18:53 UTC)
-- 152 builds submitted; **Kibble not yet submitted** (deadline 11 Dec 08:00 UTC).
-- The review is kept outside this public repo: `D:\Projects\3-Ideas-and-Research\qday-ideas\field-review-2026-12-11.md`. Before submitting: sharpen the card line, put Be the thief first in the links, and reword the README bundler and ERC-8004 lines.
-- Hosted site and Railway run server checked healthy; keep both up until results (Demo Day 15 Dec).
+## Field check and upgrades (10-11 Dec 2026)
+- 152 builds were in at 18:53 UTC on 10 Dec; **Kibble was not yet submitted** (deadline 11 Dec 08:00 UTC). Review kept outside this public repo: `D:\Projects\3-Ideas-and-Research\qday-ideas\field-review-2026-12-11.md`.
+- [x] Submission text: card line, fastest proof first, one concrete buyer, "not a credit line".
+- [x] Smart-account agent through QDay's bundler on testnet (`smart-agent`): Kernel v3.1 account, own drawer `0x497f…865A`; a purchase with no sale behind it refused, one backed by a sale paid, a thief's UserOperations refused until the drawer paused (0.000 taken). EVIDENCE.md has every transaction.
+- [x] Demo agents registered in QDay's ERC-8004 registry: #1881 A, #1882 B, #1883 smart account (`register-8004`).
+- [x] Agents and SDK typecheck; web production build passes.
+- [ ] **Submit on DoraHacks** from `docs/submission.md` before 08:00 UTC.
+- Keep Vercel and Railway up until results (Demo Day 15 Dec).
 
 ## Testnet notes
 - Gas per full run: ~0.05 tQDAY (agent A), ~0.07 (buyer), ~0.03 (agent B). The Discord faucet allows one claim per account and per address (don't use a second account); the web faucet gives 5 tQDAY per 24 h to addresses holding mainnet ETH, USDT or USDC.

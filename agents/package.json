@@ -10,6 +10,8 @@
     "record-story": "tsx src/record-story.ts",
     "alerts": "tsx src/alerts.ts",
     "paid-api": "tsx src/paid-api-demo.ts",
+    "smart-agent": "tsx src/smart-agent.ts",
+    "register-8004": "tsx src/register-8004.ts",
     "kibble": "tsx src/kibble.ts",
     "scenario": "tsx src/run.ts",
     "supplier": "tsx src/supplier-server.ts",
@@ -20,6 +22,7 @@
     "@aevum-kit/aevum": "workspace:*",
     "@anthropic-ai/sdk": "^1.12.0",
     "@kibble/sdk": "workspace:*",
+    "permissionless": "0.5.2",
     "viem": "2.57.12"
   },
   "devDependencies": {

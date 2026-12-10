@@ -23,7 +23,7 @@ The spending limit an AI agent earns: it grows only from cleared sales, shrinks 
 - Transactions to check: https://github.com/mithileshofficial06/kibble/blob/main/EVIDENCE.md#transactions-to-check-on-the-explorer
 
 **Tags**
-AI agents, agentic payments, stablecoin, spending limits, smart contracts, security, Aevum, tUSD8
+AI agents, agentic payments, stablecoin, spending limits, smart contracts, security, ERC-4337, ERC-8004, Aevum, tUSD8
 
 **Team**
 Solo: Mithilesh
@@ -69,8 +69,8 @@ Every step is a transaction you can open on the explorer: drawer created, sale, 
 - **tUSD8** for all money. Its EIP-2612 `permit` and EIP-3009 support power a pay-per-request API: a buyer with no gas pays a seller's drawer with one signature, bound to the bill so it can't be reused.
 - **Smart contracts on Aevum** (Shanghai EVM): a factory, one drawer per agent (EIP-1167 clones), an admin module and the owner's vault, **verified on the Aevum explorer**.
 - **Spending limits and a scoped agent key**: the drawer is the limit; the key can only ask its own drawer to pay.
-- **On-chain history**: a `TrackRecord` event at every window close, readable by anyone and ready to post to ERC-8004 reputation.
-- **A plain agent key, on purpose**: QDay's bundler is there, but account abstraction isn't required here, so every rule lives in the drawer and holds with or without a smart account.
+- **ERC-4337 through QDay's bundler**: the agent can be a smart account with no contract change. On testnet a Kernel v3.1 agent paid through `bundler.qday.info` (EntryPoint v0.7): its purchase backed by a sale was paid, and a thief's UserOperations were refused until the drawer paused itself (0.000 taken). Kibble refuses with an event, not a revert, so the thief's attempts land on chain and the strikes stay.
+- **ERC-8004 identity**: the demo agents hold ids in QDay's identity registry (#1881, #1882, #1883), each pointing at its drawer; every window close emits a `TrackRecord` event, the agent's earned history.
 - Built from the **Aevum Starter Kit**. Post-quantum on the roadmap: an ML-DSA guardian for the vault once QDay's precompile ships.
 
 ### Safety, trust and controls
@@ -91,7 +91,7 @@ Plan: the contracts stay open source; revenue from a hosted control room for tea
 
 ### Technologies
 
-Solidity 0.8.24, Foundry, OpenZeppelin, Slither; QDay Aevum testnet and tUSD8; TypeScript, viem, pnpm; Next.js 16, React 19, RainbowKit and wagmi, React Three Fiber; Vercel. Demo film made with Remotion.
+Solidity 0.8.24, Foundry, OpenZeppelin, Slither; QDay Aevum testnet and tUSD8; ERC-4337 (Kernel v3.1, QDay's bundler) and ERC-8004 (QDay's identity registry); TypeScript, viem, permissionless, pnpm; Next.js 16, React 19, RainbowKit and wagmi, React Three Fiber; Vercel. Demo film made with Remotion.
 
 ## Checklist against "How to submit"
 

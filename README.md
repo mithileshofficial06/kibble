@@ -86,7 +86,7 @@ Amounts are test money (tUSD8). Every step is a transaction you can open on the 
 | **2. Demo, on chain** | Three demos run for real on Aevum testnet from the [Playground](https://kibble-two-pi.vercel.app/playground) (busy day, losing day, stolen key), with transaction links in the run log. Anyone can start them from the hosted site, no wallet needed ([three runs from 1 Dec](EVIDENCE.md#live-runs-from-the-hosted-site-1-dec-2026)). Nothing is scripted in **Be the thief**: the visitor picks the payment, and both drawers answer with a real transaction. [15 transactions to check](EVIDENCE.md#transactions-to-check-on-the-explorer), one per core action, each with its explorer link. Every payment and refusal is on each [drawer page](https://kibble-two-pi.vercel.app/drawer/0xea44B3a2481ceA281B1Cad4fFf631868D2b50cB3) and on the [explorer](https://explorer-test.qday.info/address/0xea44B3a2481ceA281B1Cad4fFf631868D2b50cB3). Results with numbers: [EVIDENCE.md](EVIDENCE.md). |
 | **3. Documentation** | This README: [architecture and flowcharts](#architecture), [environment variables](#environment-variables), [testnet addresses](#deployments), [step-by-step run](#run-it), [code examples](#code-examples), [API](#contract-api), [Aevum integration](#why-aevum-and-how-kibble-uses-it), [known limits](#known-limits), [roadmap](#roadmap). Plus [connect your agent](docs/connect-your-agent.md), [security](docs/security.md), [attacks](docs/attacks.md), [deploy](docs/deploy.md). |
 | **4. Innovation** | The limit is **earned**: it grows only from verified income (cleared sales, or work a client signed) and shrinks with losses, and the wallet brakes the agent by itself. Not a fixed allowance, not an alert. Plus an HTTP 402 [pay-per-request API](#sell-by-the-request-http-402) where a buyer with no gas pays with one signature. |
-| **5. Technical quality and platform integration** | Spending limits, a scoped agent key (it can only ask its own drawer to pay, holds no money, and is capped), owner approvals (EIP-712), gasless tUSD8 payments (EIP-3009, `permit`), a `TrackRecord` event as the agent's on-chain history. 181 tests, 10 invariants over 128,000 random calls, fork tests on the real tUSD8, 100% line coverage of the Kibble contracts, Slither. Pay-once per bill makes retries safe; transactions wait for receipts with a gas margin. |
+| **5. Technical quality and platform integration** | The agent can be an ERC-4337 smart account paying through QDay's bundler, unchanged contracts ([run on testnet](#smart-account-agents-and-qdays-bundler)); the demo agents hold ids in QDay's ERC-8004 identity registry. Spending limits, a scoped agent key (it can only ask its own drawer to pay, holds no money, and is capped), owner approvals (EIP-712), gasless tUSD8 payments (EIP-3009, `permit`), a `TrackRecord` event as the agent's on-chain history. 181 tests, 10 invariants over 128,000 random calls, fork tests on the real tUSD8, 100% line coverage of the Kibble contracts, Slither. Pay-once per bill makes retries safe; transactions wait for receipts with a gas margin. |
 | **6. Real-world utility** | For teams whose agents buy model calls, data and services, and for sellers who want agents as customers. [Who it's for and the business model](#who-its-for-and-the-business-model). Five-minute setup: `pnpm kibble new`. |
 | **7. Safety, trust and controls** | Least privilege (the agent key holds nothing; only allowed suppliers, capped per payment and per window; 1 tUSD8 lifetime to anyone else), owner approval above a threshold, instant freeze and revoke by owner or guardian, raises wait 24 h and the guardian can cancel, two-key resume. Prompt injection tested with real models ([EVIDENCE](EVIDENCE.md#the-hijack-with-a-real-model-25-nov-2026), [log](docs/runs/real-model-hijack-2026-11-25.txt)). The worst case a stolen key can do is on chain at any moment: `maxLossNow()`. Every payment leaves a receipt and every refusal an event. |
 
@@ -100,6 +100,7 @@ Amounts are test money (tUSD8). Every step is a transaction you can open on the 
 - [Architecture](#architecture)
 - [What a hijacker can take](#what-a-hijacker-can-take)
 - [Run it](#run-it)
+- [Smart-account agents and QDay's bundler](#smart-account-agents-and-qdays-bundler)
 - [Code examples](#code-examples)
 - [Demo scenarios](#demo-scenarios)
 - [The web app](#the-web-app)
@@ -277,6 +278,14 @@ On 25 Nov 2026 both NVIDIA-hosted models we tried obeyed the hidden instruction 
 
 `pnpm --filter @kibble/agents paid-api serve` runs a summary API that answers `402 Payment Required` until it's paid, in the style of x402. The buyer signs one EIP-3009 authorization bound to that bill and **needs no gas**; the seller relays it into its drawer, buys the model call it needs, and delivers. If the drawer refuses the agent's own purchase, the buyer is refunded. Buyers use `paidFetch` from `@kibble/sdk`, with a price limit. It isn't interoperable with standard x402 clients, because the payment goes to the drawer contract. `pnpm --filter @kibble/agents paid-api` runs its 16 checks on a fork (replay, tampering, refunds, a buyer with no gas).
 
+## Smart-account agents and QDay's bundler
+
+The agent can be an ERC-4337 smart account, with no change to the contracts: the drawer only checks that the caller is its agent. `pnpm --filter @kibble/agents smart-agent` (with `RPC_URL=https://rpc-test.qday.info`) makes a Kernel v3.1 account whose signer is Agent A's key, gives it its own drawer, and sends every payment as a UserOperation through QDay's public bundler (`https://bundler.qday.info`, EntryPoint v0.7).
+
+On testnet (11 Dec 2026): before any sale the agent's purchase was refused (an agent can't spend what it hasn't earned); after a customer's 0.020 order, its 0.005 purchase for that order was paid; then a thief holding the key sent UserOperations of its own and was refused every time until the drawer paused itself: **0.000 taken**. Because Kibble answers a refusal with `false` and an event instead of a revert, the thief's UserOperations are not dropped in the bundler's simulation: they land on chain, and the strikes stay. Every transaction: [EVIDENCE](EVIDENCE.md#a-smart-account-agent-through-qdays-bundler-11-dec-2026).
+
+The demo agents also hold ids in QDay's ERC-8004 identity registry (#1881 Agent A, #1882 Agent B, #1883 the smart-account agent), each pointing at its drawer; `pnpm --filter @kibble/agents register-8004` ([ids](EVIDENCE.md#the-demo-agents-in-qdays-erc-8004-registry-11-dec-2026)).
+
 ## Attacks, simulation, security and alerts
 
 - [What a capable attacker gets](docs/attacks.md) against Kibble and a well-run fixed limit, including where Kibble does worse (`make attacks`).
@@ -451,15 +460,16 @@ Kibble is built for Aevum and everything in it runs there: the contracts, the de
 | **tUSD8** (EIP-2612 `permit`, EIP-3009) | All money is tUSD8. A buyer with no gas pays a drawer with one signature (`receiveWithAuthorization`), and the authorization's nonce is bound to the bill, so a relayer can't reuse it. That's the [pay-per-request API](#sell-by-the-request-http-402) and the gasless buyer in the demos. |
 | **Smart contracts on Aevum** (Shanghai EVM) | Factory, drawer (one clone per agent), admin module and vault; verified on the explorer. The bytecode is checked for Shanghai opcodes (`tools/check-shanghai.mjs`). |
 | **Spending limits and scoped keys** | The drawer is the spending limit: the agent's key holds no money, can only ask its own drawer to pay, only to approved suppliers, inside caps that the owner can lower at once and raise only after a delay. |
-| **Identity and history** | Each window close emits a `TrackRecord` event: the agent's on-chain history, readable by anyone today and ready to post to ERC-8004 reputation. |
+| **ERC-4337 and QDay's bundler** | The agent can be a smart account: a Kernel v3.1 agent paid through `bundler.qday.info` (EntryPoint v0.7) on testnet, with the same drawer rules and no contract change ([run](#smart-account-agents-and-qdays-bundler)). |
+| **Identity and history** | The demo agents hold ids in QDay's ERC-8004 identity registry (#1881, #1882, #1883), each pointing at its drawer. Each window close emits a `TrackRecord` event: the agent's earned history, readable by anyone. |
 | **Aevum Starter Kit** | The project started from the kit (chain config, tUSD8 ABIs, the local fork with chain id 440050). |
 | **Post-quantum (QDay)** | On the roadmap: an ML-DSA guardian for the vault once QDay's precompile ships, so the owner's last line of defence uses post-quantum signatures. |
 
 What we found on the platform, checked on chain (22 Nov 2026 unless noted):
 
 - **tUSD8 now supports EIP-2612 `permit` and EIP-3009** (`nonces`, `authorizationState`; EIP-712 domain `"tUSD8"`, version `"2"`). Our 15 Nov check found neither. Kibble uses `receiveWithAuthorization` for gasless buying, with the nonce bound to the bill so a relayer can't reuse a signature.
-- **A plain agent key, on purpose.** QDay runs a public ERC-4337 bundler, but the organizers said account abstraction isn't required for this challenge. Kibble keeps the agent a plain key that holds no money and puts every rule in the drawer, so the limits hold with or without a smart account in front of it.
-- **On-chain history without a registry dependency.** Every window close emits a `TrackRecord` event: the agent's earned record, readable by anyone today and ready to post to ERC-8004 reputation.
+- **QDay's bundler works with Kibble unchanged** (checked 11 Dec 2026): `bundler.qday.info` serves EntryPoint v0.7, and the Kernel v3.1 factory, implementation and ECDSA validator are deployed on Aevum. ZeroDev's meta-factory isn't, and the factory isn't staked, so the account is deployed with a plain call to the factory before its first UserOperation. There's no tUSD8 paymaster, so the account holds a little tQDAY for gas. The public RPC can lag a block behind the bundler, so the script tracks the account's nonce itself. The organizers said account abstraction isn't required for this challenge; the demo agents stay plain keys, and every rule lives in the drawer either way.
+- **QDay's ERC-8004 identity registry** (`0xF45E7f39Caba1d2055f613970575a7e7069636Be`, an ERC-721 behind an EIP-1967 proxy) answers `register(string agentURI)`; the starter kit says it's still in internal testing. The demo agents hold ids there; their earned history is the drawers' `TrackRecord` events.
 - **Shanghai EVM**: compiled with `evm_version = shanghai`; `tools/check-shanghai.mjs` checks the bytecode.
 - **1,000-block `eth_getLogs` limit** and **no WebSocket RPC**: read with `getLogsChunked` and poll over HTTPS.
 - **Explorer verification**: down on 22 Nov, working again on 26 Nov; all four Kibble contracts are verified (`forge verify-contract --verifier blockscout --verifier-url https://explorer-test.qday.info/api/`).
@@ -489,7 +499,7 @@ None are needed to view the app ([docs/deploy.md](docs/deploy.md)). Keys always 
 
 - **Contracts:** Solidity 0.8.24 (Shanghai EVM), Foundry (unit, fuzz, invariant and fork tests, coverage), OpenZeppelin (clones, SafeERC20, EIP-712), Slither.
 - **Chain:** QDay Aevum testnet (chain 44005), tUSD8 with EIP-2612 and EIP-3009, Blockscout explorer.
-- **SDK and agents:** TypeScript, viem, pnpm workspaces; Claude or NVIDIA-hosted models for the agent demos and the owner's assistant.
+- **SDK and agents:** TypeScript, viem, pnpm workspaces; ERC-4337 (Kernel v3.1 through `permissionless`, QDay's bundler) and ERC-8004 (QDay's identity registry); Claude or NVIDIA-hosted models for the agent demos and the owner's assistant.
 - **Web:** Next.js 16, React 19, RainbowKit and wagmi, React Three Fiber (the 3D replays), Motion; hosted on Vercel.
 - **Film:** Remotion with React Three Fiber, edge-tts narration, a score synthesized in Python.
 
@@ -509,6 +519,7 @@ None are needed to view the app ([docs/deploy.md](docs/deploy.md)). Keys always 
 
 ## Known limits
 
+- **Smart-account agents run from a script, not the Playground.** The demo agents and the Playground use plain keys; the smart-account agent ran through QDay's bundler from `smart-agent` (11 Dec 2026). It pays its own gas in tQDAY, because Aevum has no tUSD8 paymaster.
 - **The agent key has no expiry date of its own.** It's limited by what it can do (its own drawer, allowed suppliers, caps). The owner or guardian can freeze or revoke it at once, and the owner can replace it (`SetAgent`, after the delay). Runway grants do expire.
 
 - **Refunds after spending need the owner.** If an agent has bought the input for a sale and then can't deliver, its key may not be able to refund that sale; the owner always can, before it clears.

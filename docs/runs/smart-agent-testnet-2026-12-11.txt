@@ -1,0 +1,33 @@
+=== Run 1 ===
+
+
+Agent: ERC-4337 smart account (Kernel v3.1) 0xB892e9Db0DA4e15cc8854a2458e725C842674824, signer 0x136b88D1348f2A030a621002e054864bEb21Ab72 (Agent A's key)
+Bundler: https://bundler.qday.info, EntryPoint v0.7 0x0000000071727De22E5E9d8BAf0edAc6f37da032
+Deployed the smart account: https://explorer-test.qday.info/tx/0x0e2abc5ee69a7a9ff202527ff752ea3305f68af806e9a1d091cbef66bf6f1aad
+Sent 0.02 tQDAY for gas: https://explorer-test.qday.info/tx/0xa91b6dc71849a920f39b525cc09d53ab87228402526f14b387a5096de5273ba5
+Created the drawer 0x497f99D266De6e41FfE0B9649e879975AD92865A with the smart account as its agent.
+Funded the allowance: 0.030 tUSD8.
+Drawer Learning: allowance 0.030, limit T 0.030, stranger budget 0.015, most a stolen key could take now 0.030 tUSD8.
+The agent buys from its approved supplier (UserOperation): Refused: over the cost ceiling (spend too high for the value earned). Drawer Learning, strikes 0. https://explorer-test.qday.info/tx/0x77d86c9728d9949d546c8514722ceb974b841a23892f92ce87c3c072c110956a
+A thief now holds the agent's key and signs UserOperations of its own:
+Run 1 stopped at the next UserOperation: the bundler answered "AA25 invalid account nonce". The public RPC was a block behind and gave the old nonce; run 2 tracks the nonce in the script.
+
+=== Run 2 (with a sale first, nonce tracked) ===
+
+
+Agent: ERC-4337 smart account (Kernel v3.1) 0xB892e9Db0DA4e15cc8854a2458e725C842674824, signer 0x136b88D1348f2A030a621002e054864bEb21Ab72 (Agent A's key)
+Bundler: https://bundler.qday.info, EntryPoint v0.7 0x0000000071727De22E5E9d8BAf0edAc6f37da032
+The account has 0.018985506 tQDAY for gas.
+Drawer Learning: allowance 0.030, limit T 0.030, stranger budget 0.015, most a stolen key could take now 0.030 tUSD8.
+A customer buys from the agent for 0.020 tUSD8: https://explorer-test.qday.info/tx/0x74547619f03baf6a2875b6349f231e534104537da5a521dfaa6694325ea1bf10
+The agent buys its input from the approved supplier for that sale (UserOperation): Paid 0.005 tUSD8. Drawer Learning, strikes 1. https://explorer-test.qday.info/tx/0x9b39b51f1ec5ff6ab1553969027deb1dd08a3c4508bb5bf541fd000f0f15d01a
+The customer confirms delivery, so the sale clears as earned value: https://explorer-test.qday.info/tx/0x4bb0a4ff249721a842b2b52fc7d91526d1c0b854d9f59d7a88da1b6af9c5ee80
+A thief now holds the agent's key and signs UserOperations of its own:
+Thief pays itself the whole allowance: Refused: not an approved payee, and no stranger budget is left. Drawer Learning, strikes 1. https://explorer-test.qday.info/tx/0xe515e6f0a3dda54fd99e279865e0a8a9276cdf877660aa1b31c1a0ac26412a4b
+Thief buys from the approved supplier, try 1: Refused: over the cost ceiling (spend too high for the value earned). Drawer Braked, strikes 2. https://explorer-test.qday.info/tx/0x03a2f8e359329f734124ce5517c8d2eb844419b0671386aaff45f39dcd13e0ff
+Thief buys from the approved supplier, try 2: Refused: over the cost ceiling (spend too high for the value earned). Drawer Braked, strikes 2. https://explorer-test.qday.info/tx/0x28d74c76298397ea94fcb1a26c9e7b616ab86e4976f7eb82276ce83b2cabec97
+Thief buys from the approved supplier, try 3: Refused: the agent is paused. Drawer Paused, strikes 3. https://explorer-test.qday.info/tx/0xc4834789b479497be446c6d0d67e839344316b08d427defb264df59f812786d5
+End: drawer Paused, strikes 3, spent 0.005, most a stolen key could take now 0.000 tUSD8.
+Saved the addresses and transactions to docs/runs/smart-agent-44005.json.
+
+Note: run 1 printed "strikes 0" after the refused purchase because the public RPC was a block behind. On chain that refusal (tx 0x77d86c97...) carries Strike #1: an agent buying with no sale behind it is spending more than it earned. Run 2 then shows the normal path (a sale, a purchase backed by it, delivery confirmed) and the stolen key refused three times until the drawer paused itself (strikes 3, most a stolen key could take: 0.000).
