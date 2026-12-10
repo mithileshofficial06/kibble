@@ -497,6 +497,10 @@ None are needed to view the app ([docs/deploy.md](docs/deploy.md)). Keys always 
 
 **Who:** teams that let agents spend money on their own (model calls, data, APIs, other agents' work), and sellers who want agents as paying customers. Today they choose between a fixed card limit that a thief or a bad strategy uses up, and a human approving every payment. Kibble gives a limit that follows results, with the worst case readable on chain.
 
+**One buyer, concretely:** a paid-API seller whose agent buys its own inputs, such as a summary API that pays for the model call behind every answer it sells ([the one in this repo](#sell-by-the-request-http-402) does exactly that). With a fixed cap, a busy day hits the cap and turns paying customers away, a jump in the model's price burns the whole cap at a loss every day, and a leaked key hands over the whole cap. With Kibble the budget grows with cleared sales, a losing streak brakes the agent, and a stolen key gets at most the small allowance.
+
+**Not a credit line:** there is no lender, no underwriter and no repayment schedule. The limit comes from the agent's own cleared profit, it is spent from the owner's own money, and losses brake the agent by themselves instead of turning into a debt.
+
 **How it fits in:** one drawer per agent, created in five minutes (`pnpm kibble new` or the Connect page). The agent keeps its own logic and calls `pay()`; sellers take tUSD8 by the request over HTTP 402.
 
 **Business model (plan):** the contracts stay open source. Revenue would come from (1) a hosted control room for teams running many agents: alerts, the assistant, approvals and reports; and (2) a small fee on the sweeps to the owner's vault, taken only from profit. Neither is built yet.

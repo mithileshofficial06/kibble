@@ -83,7 +83,11 @@ Least privilege (the agent key holds nothing; allowed suppliers only, capped per
 
 ### Who it's for, and what's next
 
-Teams whose agents buy model calls, data and services, and sellers who want agents as paying customers. Plan: the contracts stay open source; revenue from a hosted control room for teams with many agents (alerts, approvals, reports) and a small fee on sweeps to the owner's vault, taken only from profit. Before mainnet (February): an external audit, many agents per owner with one total loss budget, signed attestations for off-chain revenue, the SDK on npm, and ERC-8004 history.
+Teams whose agents buy model calls, data and services, and sellers who want agents as paying customers. One buyer, concretely: a paid-API seller whose agent buys the model call behind every answer it sells (the HTTP 402 summary API in the repo does this). A fixed cap turns customers away on a busy day, burns the whole cap at a loss when the model's price jumps, and hands it all to a thief; with Kibble the budget grows with cleared sales, a losing streak brakes the agent, and a stolen key gets at most the small allowance.
+
+It isn't a credit line: no lender, no underwriter, no repayment schedule. The limit comes from the agent's own cleared profit, and losses brake the agent instead of becoming a debt.
+
+Plan: the contracts stay open source; revenue from a hosted control room for teams with many agents (alerts, approvals, reports) and a small fee on sweeps to the owner's vault, taken only from profit. Before mainnet (February): an external audit, many agents per owner with one total loss budget, signed attestations for off-chain revenue, the SDK on npm, and ERC-8004 history.
 
 ### Technologies
 
