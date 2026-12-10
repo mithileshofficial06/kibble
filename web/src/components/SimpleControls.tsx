@@ -1,9 +1,9 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { erc20Abi, parseAbi, type Address, type Hex } from "viem";
-import { useAccount, useWalletClient } from "wagmi";
+import { useEffect, useRef, useState } from "react";
+import { erc20Abi, parseAbi, parseEther, type Address, type Hex } from "viem";
+import { useAccount, useBalance, useWalletClient } from "wagmi";
 import { Param, sendDrawer, signResume, units, type DrawerView, type Wallet } from "@kibble/sdk";
 import { explain } from "@/lib/errors";
 import { amt, short, usePub } from "@/lib/kibble";
@@ -12,6 +12,8 @@ import { Term } from "./Term";
 
 const MONEY = /^\d{1,6}(\.\d{1,6})?$/;
 type Sigs = { deadline: string; owner?: Hex; guardian?: Hex };
+/** One control transaction costs about 0.0004 tQDAY; adding money takes two. */
+const MIN_GAS = parseEther("0.001");
 
 /** Signatures survive switching accounts and reloading: they're useless for anything but this one restart. */
 function useSigs(drawer: Address, nonce: bigint) {
@@ -82,23 +84,50 @@ export function SimpleControls({
   const stopped = d.state === "Paused" || d.state === "Braked";
   const over = d.state === "Revoked";
 
+  // A wallet can drop a request without answering (e.g. when the account is switched while it's open).
+  // Each run gets an id; an abandoned run can't touch the page any more.
+  const runId = useRef(0);
+  const busyRef = useRef<string | null>(null);
+  busyRef.current = busy;
+  const abandon = (text: string) => {
+    runId.current += 1;
+    setBusy(null);
+    setMsg({ text, bad: true });
+  };
+  const lastAddress = useRef(address);
+  useEffect(() => {
+    if (lastAddress.current === address) return;
+    lastAddress.current = address;
+    if (busyRef.current && busyRef.current !== "switch") {
+      abandon("Your account changed while a request was open. If your wallet still shows it, reject it there, then try again.");
+    }
+  }, [address]);
+
   async function run(label: string, fn: (w: Wallet) => Promise<string | void>) {
     if (!wallet || !pub) return;
+    const id = ++runId.current;
     setBusy(label);
     setMsg(null);
     try {
       const text = await fn(wallet as Wallet);
+      if (id !== runId.current) return;
       setMsg({ text: text ?? "Done." });
+    } catch (e) {
+      if (id !== runId.current) return;
+      setMsg({ text: explain(e), bad: true });
+    } finally {
+      if (id === runId.current) setBusy(null);
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["kibble-drawer", drawer] }),
         qc.invalidateQueries({ queryKey: ["kibble-drawer-config", drawer] }),
       ]);
-    } catch (e) {
-      setMsg({ text: explain(e), bad: true });
-    } finally {
-      setBusy(null);
     }
   }
+
+  // Transactions need a little tQDAY; signatures don't. Say so before the wallet blocks it.
+  const gas = useBalance({ address, chainId: net.chain.id, query: { enabled: Boolean(address), refetchInterval: 10_000 } });
+  const noGas = gas.data !== undefined && gas.data.value < MIN_GAS;
+  const canSend = ready && !noGas;
 
   const switchAccount = () =>
     run("switch", async (w) => {
@@ -142,6 +171,25 @@ export function SimpleControls({
       {msg && (
         <p className={`notice ${msg.bad ? "bad" : ""}`} role={msg.bad ? "alert" : "status"}>
           {msg.text}
+        </p>
+      )}
+
+      {busy && busy !== "switch" && (
+        <p className="fine">
+          Waiting for your wallet.{" "}
+          <button type="button" className="linklike" onClick={() => abandon("Stopped waiting. If your wallet still shows the request, reject it there.")}>
+            Stop waiting
+          </button>
+        </p>
+      )}
+
+      {ready && noGas && (isOwner || isGuardian || (stopped && step === 3)) && (
+        <p className="notice bad" role="alert">
+          This account ({short(address)}) has no tQDAY for the network fee, so your wallet would block the transaction. Switch to an account that has some, usually
+          the owner&apos;s. Signing a restart is still free.{" "}
+          <button type="button" className="linklike" disabled={Boolean(busy)} onClick={() => void switchAccount()}>
+            Switch account
+          </button>
         </p>
       )}
 
@@ -193,7 +241,7 @@ export function SimpleControls({
                     <button
                       type="button"
                       className="btn small"
-                      disabled={!ready || Boolean(busy)}
+                      disabled={!canSend || Boolean(busy)}
                       onClick={() =>
                         void run("resume", async (w) => {
                           await sendDrawer(pub!, w, drawer, "resumeNow", [BigInt(sigs!.deadline), sigs!.owner!, sigs!.guardian!]);
@@ -223,7 +271,7 @@ export function SimpleControls({
               <button
                 type="button"
                 className="btn warn"
-                disabled={!ready || Boolean(busy) || !(isOwner || isGuardian)}
+                disabled={!canSend || Boolean(busy) || !(isOwner || isGuardian)}
                 onClick={() => void run("stop", async (w) => (await sendDrawer(pub!, w, drawer, "freeze"), "Stopped. Nobody can spend from it now."))}
               >
                 {busy === "stop" ? "Stopping…" : "Stop this agent"}
@@ -261,7 +309,7 @@ export function SimpleControls({
                   <span>New amount (now {amt(cur.now)})</span>
                   <input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value.trim())} placeholder="0.1" />
                 </label>
-                <button type="submit" className="btn" disabled={!ready || Boolean(busy) || !(isOwner || isGuardian) || !value}>
+                <button type="submit" className="btn" disabled={!canSend || Boolean(busy) || !(isOwner || isGuardian) || !value}>
                   {busy === "lower" ? "Lowering…" : "Lower it"}
                 </button>
               </form>
@@ -289,7 +337,7 @@ export function SimpleControls({
                   <span>Amount (tUSD8)</span>
                   <input inputMode="decimal" value={add} onChange={(e) => setAdd(e.target.value.trim())} placeholder="0.1" />
                 </label>
-                <button type="submit" className="btn" disabled={!ready || Boolean(busy) || !isOwner || !add}>
+                <button type="submit" className="btn" disabled={!canSend || Boolean(busy) || !isOwner || !add}>
                   {busy === "add" ? "Adding…" : "Add it"}
                 </button>
               </form>

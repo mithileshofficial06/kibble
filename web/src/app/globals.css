@@ -358,6 +358,8 @@ table.data td.right, table.data th.right { text-align: right; }
 .odo-strip { display: flex; flex-direction: column; transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.1); }
 .odo-strip span { height: 1em; line-height: 1; }
 .odo-c { display: inline-block; }
+.odo { position: relative; }
+.odo-d, .odo-c { user-select: none; -webkit-user-select: none; }
 
 /* Stat strip: a row of labelled numbers */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }

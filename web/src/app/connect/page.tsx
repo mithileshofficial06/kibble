@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { isAddress, type Address } from "viem";
-import { useAccount, useWalletClient } from "wagmi";
+import { useEffect, useState } from "react";
+import { isAddress, parseEther, type Address } from "viem";
+import { useAccount, useBalance, useWalletClient } from "wagmi";
 import { createDrawer, fundDrawer, units, vaultOf, type Timing, type Wallet } from "@kibble/sdk";
 import { PageHead, Reveal, SecHead } from "@/components/ui";
 import { repoUrl } from "@/lib/env";
@@ -12,6 +12,8 @@ import { amt, short, useDeployment, usePub } from "@/lib/kibble";
 import { useNetwork } from "@/lib/network";
 
 const MONEY = /^\d{1,6}(\.\d{1,6})?$/;
+/** Below this the wallet can't pay the network fees for the setup transactions. */
+const MIN_GAS = parseEther("0.002");
 
 const CLI = `git clone --recursive ${repoUrl}
 cd kibble && pnpm install
@@ -43,13 +45,22 @@ export default function ConnectPage() {
   const [error, setError] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<Address | null>(null);
 
-  const supplierAddr = supplier || dep.data?.roles.SUPPLIER || "";
+  // Show the demo supplier as a real value, not a grey placeholder that looks empty.
+  const demoSupplier = dep.data?.roles.SUPPLIER;
+  useEffect(() => {
+    if (demoSupplier) setSupplier((s) => s || demoSupplier);
+  }, [demoSupplier]);
+  const gas = useBalance({ address, chainId: net.chain.id, query: { enabled: Boolean(address) } });
+  const noGas = gas.data !== undefined && gas.data.value < MIN_GAS;
+  const supplierAddr = supplier || demoSupplier || "";
   const same = (a: string, b?: string) => Boolean(b) && a.toLowerCase() === b!.toLowerCase();
   const problem = !isConnected
     ? "Connect the wallet that will own the agent."
     : chainId !== net.chain.id
       ? `Switch your wallet to ${net.chain.name}.`
-      : !label.trim()
+      : noGas
+        ? "This wallet has no tQDAY to pay network fees. Add a little, or connect another account."
+        : !label.trim()
         ? "Give the agent a name."
         : !MONEY.test(loss) || Number(loss) <= 0
           ? "The weekly loss must be an amount like 2."
