@@ -94,6 +94,17 @@ Done: hosted on Vercel, contracts verified, film public on YouTube, submission t
 3. Optional: two or three outside testers on testnet, listed honestly in EVIDENCE.md.
 4. Demo Day (15 Dec 06:00 UTC, if top 5): rehearse.
 
+## Field check (10 Dec 2026, 18:53 UTC)
+- 152 builds submitted; **Kibble not yet submitted** (deadline 11 Dec 08:00 UTC).
+- The review is kept outside this public repo: `D:\Projects\3-Ideas-and-Research\qday-ideas\field-review-2026-12-11.md`. Before submitting: sharpen the card line, put Be the thief first in the links, and reword the README bundler and ERC-8004 lines.
+- Hosted site and Railway run server checked healthy; keep both up until results (Demo Day 15 Dec).
+
 ## Testnet notes
 - Gas per full run: ~0.05 tQDAY (agent A), ~0.07 (buyer), ~0.03 (agent B). The Discord faucet allows one claim per account and per address (don't use a second account); the web faucet gives 5 tQDAY per 24 h to addresses holding mainnet ETH, USDT or USDC.
 - After `setup-demo --fresh`, rebuild the web app: it imports `deployments/44005.json` at build time.
+
+## Owner test and last fixes (11 Dec 2026, ~00:10-01:15 IST)
+- The author ran `/connect` and the drawer controls from a browser wallet on testnet (not an outside tester): vault + cash box `0xe62efAd694aBF8a60fF12F42202dDB4677f06190` created and funded 0.200 tUSD8, stopped (block 5,360,399), two-key restart (block 5,360,431). Test funds: 0.2 tQDAY from the demo owner, 0.3 tUSD8 from the demo supplier.
+- Four page bugs it found, fixed in `f2865a5` and live on Vercel: supplier field filled in instead of a grey placeholder; a warning (and disabled buttons) when the connected account has no tQDAY for fees; a wallet request dropped on an account switch no longer leaves a button stuck (plus "Stop waiting"); odometer numbers copy and read as plain text.
+- Field review items done: card line and link order in `docs/submission.md`, README bundler and ERC-8004 lines reworded.
+- Next: the user submits on DoraHacks from `docs/submission.md` before 13:30 IST.

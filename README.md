@@ -451,15 +451,15 @@ Kibble is built for Aevum and everything in it runs there: the contracts, the de
 | **tUSD8** (EIP-2612 `permit`, EIP-3009) | All money is tUSD8. A buyer with no gas pays a drawer with one signature (`receiveWithAuthorization`), and the authorization's nonce is bound to the bill, so a relayer can't reuse it. That's the [pay-per-request API](#sell-by-the-request-http-402) and the gasless buyer in the demos. |
 | **Smart contracts on Aevum** (Shanghai EVM) | Factory, drawer (one clone per agent), admin module and vault; verified on the explorer. The bytecode is checked for Shanghai opcodes (`tools/check-shanghai.mjs`). |
 | **Spending limits and scoped keys** | The drawer is the spending limit: the agent's key holds no money, can only ask its own drawer to pay, only to approved suppliers, inside caps that the owner can lower at once and raise only after a delay. |
-| **Identity and history** | No ERC-8004 registry is open for this challenge, so each window close emits a `TrackRecord` event: the agent's on-chain history, ready to post to ERC-8004 when a registry opens. |
+| **Identity and history** | Each window close emits a `TrackRecord` event: the agent's on-chain history, readable by anyone today and ready to post to ERC-8004 reputation. |
 | **Aevum Starter Kit** | The project started from the kit (chain config, tUSD8 ABIs, the local fork with chain id 440050). |
 | **Post-quantum (QDay)** | On the roadmap: an ML-DSA guardian for the vault once QDay's precompile ships, so the owner's last line of defence uses post-quantum signatures. |
 
 What we found on the platform, checked on chain (22 Nov 2026 unless noted):
 
 - **tUSD8 now supports EIP-2612 `permit` and EIP-3009** (`nonces`, `authorizationState`; EIP-712 domain `"tUSD8"`, version `"2"`). Our 15 Nov check found neither. Kibble uses `receiveWithAuthorization` for gasless buying, with the nonce bound to the bill so a relayer can't reuse a signature.
-- **No supported bundler or paymaster.** The organizers say account abstraction is "not required and not supported". The agent uses a plain key with the agent role; the drawer enforces every rule, and the key holds no tokens.
-- **No ERC-8004 registry** is open for this challenge. The track record is the `TrackRecord` event emitted at every window close.
+- **A plain agent key, on purpose.** QDay runs a public ERC-4337 bundler, but the organizers said account abstraction isn't required for this challenge. Kibble keeps the agent a plain key that holds no money and puts every rule in the drawer, so the limits hold with or without a smart account in front of it.
+- **On-chain history without a registry dependency.** Every window close emits a `TrackRecord` event: the agent's earned record, readable by anyone today and ready to post to ERC-8004 reputation.
 - **Shanghai EVM**: compiled with `evm_version = shanghai`; `tools/check-shanghai.mjs` checks the bytecode.
 - **1,000-block `eth_getLogs` limit** and **no WebSocket RPC**: read with `getLogsChunked` and poll over HTTPS.
 - **Explorer verification**: down on 22 Nov, working again on 26 Nov; all four Kibble contracts are verified (`forge verify-contract --verifier blockscout --verifier-url https://explorer-test.qday.info/api/`).
@@ -501,7 +501,7 @@ None are needed to view the app ([docs/deploy.md](docs/deploy.md)). Keys always 
 
 **Business model (plan):** the contracts stay open source. Revenue would come from (1) a hosted control room for teams running many agents: alerts, the assistant, approvals and reports; and (2) a small fee on the sweeps to the owner's vault, taken only from profit. Neither is built yet.
 
-**Path to mainnet (February):** an external audit; many agents per owner with one total loss budget; signed attestations for off-chain revenue; the SDK on npm; ERC-8004 history once a registry opens; then mainnet with a few outside teams first.
+**Path to mainnet (February):** an external audit; many agents per owner with one total loss budget; signed attestations for off-chain revenue; the SDK on npm; ERC-8004 history; then mainnet with a few outside teams first.
 
 ## Known limits
 
@@ -522,7 +522,7 @@ None are needed to view the app ([docs/deploy.md](docs/deploy.md)). Keys always 
 
 ## Roadmap
 
-- Agent credit history from `TrackRecord` events, posted to ERC-8004 reputation when a registry opens.
+- Agent credit history from `TrackRecord` events, posted to ERC-8004 reputation.
 - Signed processor attestations for off-chain revenue.
 - Many agents per owner with one total loss budget.
 - ML-DSA guardian for the vault once QDay's precompile ships.

@@ -10,14 +10,15 @@ Kibble
 **Tagline** (one line)
 The earned spending limit for AI agents: a wallet contract that makes an agent earn its budget, and brakes it on its own.
 
-**Short description** (about 250 characters)
-Kibble gives every AI agent a locked tUSD8 drawer on Aevum. The agent's key holds no money; it spends from a small allowance that refills only from real sales, profit goes to the owner's vault, and overspending pauses the agent with no human watching.
+**Short description** (the card line on the build list, about 200 characters)
+The spending limit an AI agent earns: it grows only from cleared sales, shrinks with losses, and brakes the agent by itself. On Aevum testnet a fixed cap lost 0.153 tUSD8; Kibble paused itself in 70 s.
 
-**Links**
-- GitHub: https://github.com/mithileshofficial06/kibble
-- Live app: https://kibble-two-pi.vercel.app
-- Try it, no wallet needed: https://kibble-two-pi.vercel.app/playground (watch a recording at once, start a real run on the testnet in 6 to 12 minutes, or be the thief: pick what Agent A's stolen key pays and see both wallets answer on chain in seconds)
+**Links** (in this order: the fastest proof first)
+- Be the thief, an answer in seconds, no wallet needed: https://kibble-two-pi.vercel.app/playground#thief (pick what Agent A's stolen key pays; the fixed wallet and Kibble each answer with a real testnet transaction)
 - Demo video: https://youtu.be/87PI4CCjGYQ (3:05)
+- Recorded and live runs: https://kibble-two-pi.vercel.app/playground (a recording plays at once; a real run on the testnet takes 6 to 12 minutes)
+- Live app: https://kibble-two-pi.vercel.app
+- GitHub: https://github.com/mithileshofficial06/kibble
 - Contracts on the explorer (verified): https://explorer-test.qday.info/address/0x296a2e00c0b934dfea4384572972cd4e46322afe
 - Transactions to check: https://github.com/mithileshofficial06/kibble/blob/main/EVIDENCE.md#transactions-to-check-on-the-explorer
 
@@ -68,7 +69,8 @@ Every step is a transaction you can open on the explorer: drawer created, sale, 
 - **tUSD8** for all money. Its EIP-2612 `permit` and EIP-3009 support power a pay-per-request API: a buyer with no gas pays a seller's drawer with one signature, bound to the bill so it can't be reused.
 - **Smart contracts on Aevum** (Shanghai EVM): a factory, one drawer per agent (EIP-1167 clones), an admin module and the owner's vault, **verified on the Aevum explorer**.
 - **Spending limits and a scoped agent key**: the drawer is the limit; the key can only ask its own drawer to pay.
-- **On-chain history**: a `TrackRecord` event at every window close, ready for ERC-8004 once a registry opens.
+- **On-chain history**: a `TrackRecord` event at every window close, readable by anyone and ready to post to ERC-8004 reputation.
+- **A plain agent key, on purpose**: QDay's bundler is there, but account abstraction isn't required here, so every rule lives in the drawer and holds with or without a smart account.
 - Built from the **Aevum Starter Kit**. Post-quantum on the roadmap: an ML-DSA guardian for the vault once QDay's precompile ships.
 
 ### Safety, trust and controls
